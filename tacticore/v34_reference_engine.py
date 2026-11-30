@@ -8,6 +8,10 @@ Implements the conditionally approved v3.4.0 semantics (EXP-V3-14 + #53 Carbon H
 - ICE_10 15-trade-day 35% damping floor (disabled under P0 L2 lock -> 10% hard lifeline)
 - B1 756d strictly causal ERP+B/P dual-confirmed envelope with 5% hysteresis (normal DEFENSIVE=25%)
 - REGIME_ONLY low-turnover execution (10% equity/satellite drift band; ignores style-only flips)
+- Optional ``defensive_reservoir_mode`` scenario key: ``TREASURY_ETF`` (default, v3.4.0
+  semantics) or ``CASH_EQUIVALENT`` (v3.4.1: idle defensive weight parks in available cash /
+  Eastmoney Tian Tian Bao, target_bond_w is always 0, bond drift never drives align_due, and
+  no bond orders are emitted; existing bond holdings stay untouched)
 - QualityCore v2 (<100k dormant, >=95k re-verify gate, strict ann_date<=T)
 - Bounded scalar-only Forward View Overlay (FVO): default 0, +/-1000bps, TTL<=20d,
   positive zeroed on P0>=8% (L1) or EXTREME_BUBBLE, halved to +/-500bps on 60d attr <=-150bps,
@@ -390,6 +394,11 @@ def evaluate_v340_decision(scenario: dict[str, Any]) -> dict[str, Any]:
     if any(k == "implied_expectation_tilt" or k.startswith("b2_") for k in scenario):
         raise ValueError("b2_trading_keys_forbidden")
 
+    reservoir_mode = str(scenario.get("defensive_reservoir_mode", "TREASURY_ETF"))
+    if reservoir_mode not in {"TREASURY_ETF", "CASH_EQUIVALENT"}:
+        raise ValueError(f"invalid_defensive_reservoir_mode:{reservoir_mode}")
+    cash_reservoir = reservoir_mode == "CASH_EQUIVALENT"
+
     as_of = str(scenario["as_of"])
     base_regime = str(scenario["regime"])
     style = str(scenario["style"])
@@ -598,7 +607,12 @@ def evaluate_v340_decision(scenario: dict[str, Any]) -> dict[str, Any]:
             slots_left -= 1
 
     align_due = False
-    target_bond_w = max(0.0, 1.0 - eff_cap - 0.01) if locked else 0.0
+    if cash_reservoir:
+        target_bond_w = 0.0
+    elif locked:
+        target_bond_w = max(0.0, 1.0 - eff_cap - 0.01)
+    else:
+        target_bond_w = 0.0
     scaled_t: dict[str, float] = {}
 
     if not locked:
@@ -670,9 +684,9 @@ def evaluate_v340_decision(scenario: dict[str, Any]) -> dict[str, Any]:
         post_sell_nt_w = sum(p3_sell_target_w.get(s, post_p0_w[s]) for s in non_target_etfs)
         occupied_final = current_stock_w + stock_buy_budget + post_sell_nt_w
         target_eq_total = max(occupied_final, min(eff_cap, occupied_final + sum(scaled_t.values())))
-        target_bond_w = max(0.0, 1.0 - target_eq_total - 0.01)
+        target_bond_w = 0.0 if cash_reservoir else max(0.0, 1.0 - target_eq_total - 0.01)
         cur_bond_w = sum(w.get(b, 0.0) for b in BOND_SET_TS)
-        bond_drift = abs(target_bond_w - cur_bond_w)
+        bond_drift = 0.0 if cash_reservoir else abs(target_bond_w - cur_bond_w)
 
         cur_g = w.get(GOLD_TS, 0.0)
         g_target = scaled_t.get(GOLD_TS, 0.0)

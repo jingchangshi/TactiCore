@@ -32,7 +32,7 @@ ASHARE_INVESTOR_ROOT = Path("/home/jcshi/workspace/AShareInvestor")
 RELEASE_DIR = TACTICORE_ROOT / "research/ashare/releases"
 FEE_PROFILE_DIR = ASHARE_INVESTOR_ROOT / "docs/v3-offensive-system/fee-profiles"
 
-SUPPORTED_VERSIONS = ("3.1.0", "3.2.0", "3.2.1", "3.3.0", "3.3.1", "3.4.0")
+SUPPORTED_VERSIONS = ("3.1.0", "3.2.0", "3.2.1", "3.3.0", "3.3.1", "3.4.0", "3.4.1")
 DEFAULT_VERSION = "3.4.0"
 
 # 所有者批准记录：以批准当时的 git 提交固定字节（文件末尾之后会追加 v3.2.1 指纹行，
@@ -49,11 +49,17 @@ AMENDMENT_V331_REFERENCE = f"git:AShareInvestor@{AMENDMENT_V331_REV}:{AMENDMENT_
 AMENDMENT_V340_REV = "8d177ec97305be932af4f13d8914b462a75972e2"
 AMENDMENT_V340_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261128_V340.md"
 AMENDMENT_V340_REFERENCE = f"git:AShareInvestor@{AMENDMENT_V340_REV}:{AMENDMENT_V340_PATH}"
+# v3.4.1 修订记录尚未进入 AShareInvestor git 历史，以签名当日的原始工作树字节固定证据；
+# 记录引用为仓库相对路径，哈希为 raw SHA-256。
+AMENDMENT_V341_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261130_V341.md"
+AMENDMENT_V341_REFERENCE = AMENDMENT_V341_PATH
+AMENDMENT_V341_SHA256 = "871b66e0cf489925ce2c63ee92b843a7f26bf9aea597eb54da8266d7476a83d2"
 STOCK_SEMANTICS_SCRIPT = "research/ashare/experiments/exp_v3_02_stock_swing_rqalpha.py"
 V320_CONTENT_HASH = "05346a961e01f746055143e0bb5790caa9d6460aa579bb26c085cca20d77b55f"
 V321_CONTENT_HASH = "9869bd0b0ef02336c09fbaab921f5545d069a60039957c6f58b3fa1736e7eb9a"
 V330_CONTENT_HASH = "e192ffc764f2bcf5ccd020e62254d1e1b518a6ab7a9074acd1d91c74a5462051"
 V331_CONTENT_HASH = "29ad8fa8e2123df838f0c53630d77e9351dd60ee0ba8ac323e77480da2f9bb50"
+V340_CONTENT_HASH = "de6879a2ea178453a7772bd51dbf0e4418380ff7d4f8f4bfd4d4904c9f128ebb"
 
 _EXIT_V31 = (
     "Dual-anchor regime shift, stock -8% hard stop / +15% breakeven / MA20 trailing, "
@@ -603,10 +609,101 @@ def _v340_params(
     return params
 
 
+_EXIT_V341 = (
+    "V3.4.1 Tri-Pillar with CASH_EQUIVALENT defensive reservoir: CORE_40 all-weather core "
+    "(15% 159549/159207 + 10% 518880.SH ±400bps wide band [6%,14%] & >=5,000 CNY + 15% "
+    "defensive reservoir parked in Eastmoney Tian Tian Bao available cash by default, "
+    "159649.SZ auto-buy OFF) + 60% dynamic satellite (1 VALUE + 1 GROWTH upward-sticky), "
+    "ICE_10 15d 35% floor (disabled under P0 L2), B1 756d ERP+B/P dual envelope (5% hysteresis, "
+    "normal DEFENSIVE=25%), REGIME_ONLY low-turnover execution (10% satellite drift band), "
+    "QualityCore v2 BP1 (>=100k, re-verify >=95k), and scalar-only FVO (default 0, ±1000bps, "
+    "TTL<=20d, zero positive on L1/bubble); TREASURY_ETF (159649.SZ->511260.SH->511010.SH) "
+    "remains available as a defensive_reservoir_mode switch"
+)
+_RULES_V341 = (
+    (
+        "CORE_40 all-weather strategic core (15% no-min-5 LOW_VOL 159549.SZ+159207.SZ, "
+        "10% physical gold 518880.SH with ±400bps wide band [6%,14%] & >=5,000 CNY single-leg "
+        "active rebalance, and 15% defensive reservoir parked in Eastmoney Tian Tian Bao "
+        "cash-equivalent by default under defensive_reservoir_mode=CASH_EQUIVALENT) paired with "
+        "60% dynamic 1 VALUE + 1 GROWTH upward-sticky satellite (B1_G5_DIAG 5% gold rejected)."
+    ),
+    (
+        "Dual-anchor market regime + M2 40% RECOVERY + ICE_10 15d 35% damping floor "
+        "(pct_above_ma60 < 10% triggers 15-trade-day window; disabled under P0 L2 lock which "
+        "enforces 10% hard lifeline; normal DEFENSIVE strictly stays 25%)."
+    ),
+    (
+        "B1 756d strictly causal ERP+B/P dual-confirmed envelope with 5% hysteresis: "
+        "EXTREME_UNDERVAL (erp>=80% & bp>=70%, exit <75% or <65%) lifts ICE_10 42.5% / "
+        "RECOVERY 50% / STRUCTURAL 65%; EXTREME_BUBBLE (erp<=15% & bp<=15%, exit >20% or >20%) "
+        "caps OFFENSIVE 70% / STRUCTURAL 50% without lifting ICE_10; normal DEFENSIVE=25%. "
+        "B2 implied expectation tilt is dropped from trading and schema-rejected."
+    ),
+    (
+        "REGIME_ONLY low-turnover execution with stateless bidirectional alignment "
+        "(align_glide_carryover_bps=3500, <2% dust clean-sweep, post-P3-SELL buy_headroom): "
+        "style flips without regime/budget change stay silent when satellite drift <10% "
+        "(gold within ±4%; bond within ±10% only under TREASURY_ETF)."
+    ),
+    (
+        "Mainboard BP1_PULLBACK stocks require investable NAV >= 100,000 CNY (re-verify before "
+        "first stock order at NAV >= 95,000 CNY), non-target <=30%, and 40-quarter PIT "
+        "QualityCore v2 (annualized roe_dt>6%, basic_eps>0, ocf_to_profit>=50%, bps>0, "
+        "ann_date<=T, age<=550d); -8% hard stop / +15% breakeven / MA20 trailing."
+    ),
+    (
+        "Bounded scalar-only Forward View Overlay (FVO): default equity_delta_bps=0, "
+        "capped at ±1000bps, TTL<=20 trade days, positive FVO forced to 0 on P0>=8% (L1) or "
+        "EXTREME_BUBBLE, halved to ±500bps when 60d attribution <=-150bps, clamped to "
+        "[Floor, Cap]; no style_tilt."
+    ),
+    (
+        "TWO_STAGE_GRADUAL drawdown control (-8%->50%, -11%->25%, -13.5%->10% 10d lock + "
+        "unlock work-peak reanchor with 10d ramp; true_peak never re-anchored) and 3-month "
+        "parameter freeze 2026-11-30..2027-02-28."
+    ),
+    (
+        "Defensive reservoir route amended 2026-11-30 (AShareInvestor "
+        "POLICY_AMENDMENT_20261130_V341.md): defensive_reservoir_mode=CASH_EQUIVALENT keeps "
+        "idle defensive weight in available cash / Eastmoney Tian Tian Bao (0 commission, 0 "
+        "slippage, treat_wealth_as_cash_equivalent=true); 159649.SZ auto-buy is OFF and no "
+        "BOND_RESERVOIR target slot is generated, so zero bond holdings never trigger align_due; "
+        "held treasury ETFs are not force-sold and receive no top-up; TREASURY_ETF remains "
+        "available as an explicit switch."
+    ),
+)
+
+
+def _v341_params(
+    amendment_v340_sha: str,
+    amendment_v331_sha: str,
+    amendment_v330_sha: str,
+    v321_amendment_sha: str,
+) -> dict[str, str]:
+    params = _v340_params(
+        amendment_v340_sha, amendment_v331_sha, amendment_v330_sha, v321_amendment_sha
+    )
+    params.update(
+        {
+            "defensive_reservoir_mode": "CASH_EQUIVALENT",
+            "treat_wealth_as_cash_equivalent": "true",
+            "policy_amendment_id": "POLICY_AMENDMENT_20261130_V341",
+            "policy_amendment_owner_approval_date": "2026-11-30",
+            "policy_amendment_effective_after": "2026-11-30",
+            "policy_amendment_record_ref": AMENDMENT_V341_REFERENCE,
+            "policy_amendment_record_sha256": AMENDMENT_V341_SHA256,
+            "supersedes_release_version": "3.4.0",
+            "supersedes_release_content_hash": V340_CONTENT_HASH,
+        }
+    )
+    return params
+
+
 def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
     if version not in SUPPORTED_VERSIONS:
         raise ValueError(f"unsupported_release_version:{version}")
-    if version in {"3.3.0", "3.3.1", "3.4.0"}:
+    if version in {"3.3.0", "3.3.1", "3.4.0", "3.4.1"}:
         from research.ashare import v3_data_202611 as d2611
 
         impl_path = TACTICORE_ROOT / "research/ashare/v3_data_202611.py"
@@ -618,9 +715,9 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
         )
         amendment_v321_sha = git_blob_sha256(ASHARE_INVESTOR_ROOT, AMENDMENT_REV, AMENDMENT_PATH)
         ev_refs = [*_RESULT_EVIDENCE_V31, *_RESULT_EVIDENCE_V32_ADDED, *_RESULT_EVIDENCE_V330]
-        if version in {"3.3.1", "3.4.0"}:
+        if version in {"3.3.1", "3.4.0", "3.4.1"}:
             ev_refs.extend(_RESULT_EVIDENCE_V331)
-        if version == "3.4.0":
+        if version in {"3.4.0", "3.4.1"}:
             ev_refs.extend(_RESULT_EVIDENCE_V340)
         evidence_v33x: list[dict[str, str]] = [
             {"reference": str(snap_manifest), "sha256": sha256_file(snap_manifest)},
@@ -640,7 +737,7 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
             },
         ]
         extra_assets = {"159649.SZ", "511260.SH"}
-        if version in {"3.3.1", "3.4.0"}:
+        if version in {"3.3.1", "3.4.0", "3.4.1"}:
             amendment_v331_sha = git_blob_sha256(
                 ASHARE_INVESTOR_ROOT, AMENDMENT_V331_REV, AMENDMENT_V331_PATH
             )
@@ -656,7 +753,7 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
                 evidence_v33x.append(
                     {"reference": ref, "sha256": sha256_file(TACTICORE_ROOT / ref)}
                 )
-        if version == "3.4.0":
+        if version in {"3.4.0", "3.4.1"}:
             amendment_v340_sha = git_blob_sha256(
                 ASHARE_INVESTOR_ROOT, AMENDMENT_V340_REV, AMENDMENT_V340_PATH
             )
@@ -664,15 +761,31 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
                 {"reference": AMENDMENT_V340_REFERENCE, "sha256": amendment_v340_sha}
             )
             extra_assets.add("518880.SH")
-            exit_v33x = _EXIT_V340
-            rules_v33x = list(_RULES_V340)
-            params_v33x = _v340_params(
-                amendment_v340_sha, amendment_v331_sha, amendment_v330_sha, amendment_v321_sha
-            )
             lot_size_v33x = (
                 "100 shares integer board lots; >=1,000 CNY Super ETF / >=5,000 CNY Normal ETF "
                 "(including 518880.SH & 159649.SZ); >=8,000 CNY per stock pioneer trade"
             )
+            if version == "3.4.1":
+                evidence_v33x.append(
+                    {"reference": AMENDMENT_V341_REFERENCE, "sha256": AMENDMENT_V341_SHA256}
+                )
+                exit_v33x = _EXIT_V341
+                rules_v33x = list(_RULES_V341)
+                params_v33x = _v341_params(
+                    amendment_v340_sha,
+                    amendment_v331_sha,
+                    amendment_v330_sha,
+                    amendment_v321_sha,
+                )
+            else:
+                exit_v33x = _EXIT_V340
+                rules_v33x = list(_RULES_V340)
+                params_v33x = _v340_params(
+                    amendment_v340_sha,
+                    amendment_v331_sha,
+                    amendment_v330_sha,
+                    amendment_v321_sha,
+                )
         elif version == "3.3.1":
             exit_v33x = _EXIT_V331
             rules_v33x = list(_RULES_V331)

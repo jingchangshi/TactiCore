@@ -88,6 +88,18 @@ def _validate_v340_parameters(parameters: dict[str, str]) -> None:
             _fail()
 
 
+def _validate_v341_parameters(parameters: dict[str, str]) -> None:
+    """Enforce the v3.4.1 defensive reservoir route on top of all v3.4.0 invariants."""
+    mode = parameters.get("defensive_reservoir_mode")
+    if mode not in {"CASH_EQUIVALENT", "TREASURY_ETF"}:
+        _fail()
+    if mode == "CASH_EQUIVALENT":
+        if parameters.get("treat_wealth_as_cash_equivalent") != "true":
+            _fail()
+        if parameters.get("regime_target_enforced_on_existing_holdings") != "true":
+            _fail()
+
+
 def validate_strategy_release(value: Any) -> str:
     """Check every field and the canonical content hash; raise ValueError on failure."""
     root = _object(
@@ -161,6 +173,9 @@ def validate_strategy_release(value: Any) -> str:
         _text(val)
     if strategy["version"] == "3.4.0":
         _validate_v340_parameters(parameters)
+    elif strategy["version"] == "3.4.1":
+        _validate_v340_parameters(parameters)
+        _validate_v341_parameters(parameters)
     for item in _list(root["evidence"]):
         evidence = _object(item, {"reference", "sha256"})
         _text(evidence["reference"])

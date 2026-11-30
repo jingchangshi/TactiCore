@@ -71,6 +71,9 @@ MIN_SLOT_CNY = 1000.0
 DERISK_DAILY_FRACTION = 0.35
 DERISK_DEADBAND_W = 0.02
 BETA_GROWTH_CHAIN_TS: tuple[str, ...] = ("159205.SZ", "159337.SZ", "589850.SH")
+TARGET_RISK_CHAIN_TS: frozenset[str] = frozenset(
+    {GOLD_TS, *LOW_VOL_CHAIN_TS, *VALUE_CHAIN_TS, *GROWTH_CHAIN_TS}
+)
 
 ABLATION_LAYERS: tuple[str, ...] = (
     "A0_V341_CASH",
@@ -584,21 +587,20 @@ def plan_beta_preserving_canonicalization(
 
     if excess > 1e-9 and not thrust_suppressed:
         derisk_w = min(risk, derisk_fraction * excess)
+        target_assets = [code for code in held if code in TARGET_RISK_CHAIN_TS]
         industry = [
             code
             for code in held
-            if code not in GOLD_TS
-            and code not in LOW_VOL_CHAIN_TS
-            and code not in VALUE_CHAIN_TS
-            and code not in GROWTH_CHAIN_TS
-            and not _is_stock_code(code, market)
+            if code not in TARGET_RISK_CHAIN_TS and not _is_stock_code(code, market)
         ]
-        others = [code for code in held if code not in industry]
-        ordered = sorted(industry, key=lambda c: (-held[c], c)) + sorted(
-            others, key=lambda c: (-held[c], c)
-        )
+        non_target_others = [
+            code for code in held if code not in TARGET_RISK_CHAIN_TS and code not in industry
+        ]
         intents: list[CanonicalizationIntent] = []
         remaining = derisk_w
+        ordered = sorted(industry, key=lambda c: (-held[c], c)) + sorted(
+            non_target_others, key=lambda c: (-held[c], c)
+        )
         for code in ordered:
             if remaining <= 1e-9:
                 break
@@ -609,6 +611,20 @@ def plan_beta_preserving_canonicalization(
                 CanonicalizationIntent(code=code, side="SELL", weight=take, reason="DERISK_CASH")
             )
             remaining -= take
+        # The residual excess is cut proportionally across target risk assets
+        # (gold / low-vol / value / growth), matching the signed P0 keep-ratio.
+        target_total = sum(sellable[code] for code in target_assets)
+        if remaining > 1e-9 and target_total > 1e-9:
+            scale = min(1.0, remaining / target_total)
+            for code in sorted(target_assets):
+                take = sellable[code] * scale
+                if take * nav_value < min_slot_cny - 1e-9:
+                    continue
+                intents.append(
+                    CanonicalizationIntent(
+                        code=code, side="SELL", weight=take, reason="DERISK_CASH"
+                    )
+                )
         sold = sum(intent.weight for intent in intents)
         return CanonicalizationPlan(
             mode="DERISK",
@@ -626,11 +642,7 @@ def plan_beta_preserving_canonicalization(
     industry = [
         code
         for code in held
-        if code not in GOLD_TS
-        and code not in LOW_VOL_CHAIN_TS
-        and code not in VALUE_CHAIN_TS
-        and code not in GROWTH_CHAIN_TS
-        and not _is_stock_code(code, market)
+        if code not in TARGET_RISK_CHAIN_TS and not _is_stock_code(code, market)
     ]
     current_growth_w = sum(held.get(code, 0.0) for code in growth_chain)
     need_w = max(0.0, target_growth - current_growth_w)

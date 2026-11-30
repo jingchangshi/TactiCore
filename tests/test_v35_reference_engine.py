@@ -511,6 +511,23 @@ def test_derisk_prefers_industry_etf_before_target_assets() -> None:
     assert "159549.SZ" not in codes  # low-vol is not the first funding source
 
 
+def test_derisk_cuts_target_assets_proportionally() -> None:
+    plan = v35.plan_beta_preserving_canonicalization(
+        nav=100000.0,
+        risk_w=0.20,
+        eff_cap=0.10,
+        breadth_state="NEUTRAL",
+        holdings=_holdings(**{"159205.SZ": 0.10, "159549.SZ": 0.10}),
+        market=_market(),
+        growth_target_w=0.05,
+    )
+    assert plan.mode == "DERISK"
+    assert plan.derisk_w == pytest.approx(0.028)
+    by_code = {intent.code: intent.weight for intent in plan.intents}
+    assert by_code["159205.SZ"] == pytest.approx(0.014)
+    assert by_code["159549.SZ"] == pytest.approx(0.014)
+
+
 # ---------------------------------------------------------------------------
 # Ablation wiring
 # ---------------------------------------------------------------------------

@@ -9,7 +9,7 @@ PROTOCOL_PATH = (
     Path(__file__).resolve().parents[1]
     / "research/batches/exp_v3_15_v350_orthogonal/PROTOCOL_V1.md"
 )
-PROTOCOL_SHA256 = "c7b27a7860aaf6c4e088134aaa0fd0550d32fac7cd5991efe315ab5432edb3b7"
+PROTOCOL_SHA256 = "29063df676326d414b7c15dca0820865318b7644612f9a64079fc8036c7822f3"
 
 
 def _protocol_text() -> str:

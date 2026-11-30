@@ -545,12 +545,18 @@ def plan_beta_preserving_canonicalization(
     holdings: Mapping[str, float],
     market: Mapping[str, Mapping[str, Any]],
     growth_target_w: float,
+    sellable_weights: Mapping[str, float] | None = None,
     deadband: float = DERISK_DEADBAND_W,
     derisk_fraction: float = DERISK_DAILY_FRACTION,
     min_slot_cny: float = MIN_SLOT_CNY,
     growth_chain: Sequence[str] = BETA_GROWTH_CHAIN_TS,
 ) -> CanonicalizationPlan:
-    """E3: separate de-risking to cash from beta-preserving instrument canonicalization."""
+    """E3: separate de-risking to cash from beta-preserving instrument canonicalization.
+
+    ``sellable_weights`` caps each sell (T+1 unsellable shares cannot be sold). When
+    omitted, all holdings are assumed sellable; order sizing, lots and settlement
+    remain with RQAlpha.
+    """
     nav_value = _finite(nav, "nav")
     risk = _finite(risk_w, "risk_w")
     cap = _finite(eff_cap, "eff_cap")
@@ -567,6 +573,12 @@ def plan_beta_preserving_canonicalization(
         for code, weight in holdings.items()
         if float(weight) > 1e-9 and str(code) not in BOND_SET_TS
     }
+    sellable = dict(held)
+    if sellable_weights is not None:
+        sellable = {
+            code: max(0.0, min(weight, float(sellable_weights.get(code, weight))))
+            for code, weight in held.items()
+        }
     excess = risk - cap - deadband
     thrust_suppressed = bool(excess > 1e-9 and breadth_state == "THRUST")
 
@@ -590,7 +602,7 @@ def plan_beta_preserving_canonicalization(
         for code in ordered:
             if remaining <= 1e-9:
                 break
-            take = min(held[code], remaining)
+            take = min(sellable[code], remaining)
             if take * nav_value < min_slot_cny - 1e-9:
                 continue
             intents.append(
@@ -622,7 +634,7 @@ def plan_beta_preserving_canonicalization(
     ]
     current_growth_w = sum(held.get(code, 0.0) for code in growth_chain)
     need_w = max(0.0, target_growth - current_growth_w)
-    industry_w = sum(held[code] for code in industry)
+    industry_w = sum(sellable[code] for code in industry)
     preferred_growth = next(
         (
             code
@@ -642,7 +654,7 @@ def plan_beta_preserving_canonicalization(
         for code in sorted(industry, key=lambda c: (-held[c], c)):
             if remaining <= 1e-9:
                 break
-            take = min(held[code], remaining)
+            take = min(sellable[code], remaining)
             if take * nav_value < min_slot_cny - 1e-9:
                 continue
             intents.append(
@@ -686,12 +698,13 @@ def plan_beta_preserving_canonicalization(
 
 def _prepare_market_state(
     scenario: Mapping[str, Any],
-) -> tuple[float, dict[str, float], dict[str, float]]:
+) -> tuple[float, dict[str, float], dict[str, float], dict[str, float]]:
     nav = _finite(scenario["investable_nav_cny"], "investable_nav_cny")
     if nav <= 0.0:
         raise ValueError(f"invalid_investable_nav_cny:{scenario['investable_nav_cny']}")
     held_mv: dict[str, float] = {}
     weights: dict[str, float] = {}
+    sellable_weights: dict[str, float] = {}
     for pos in scenario["positions"]:
         code = str(pos["code"])
         qty = int(pos["qty"])
@@ -699,9 +712,11 @@ def _prepare_market_state(
             continue
         px = float(pos["price"])
         mv = qty * px
+        sellable_qty = int(pos.get("sellable", qty))
         held_mv[code] = held_mv.get(code, 0.0) + mv
         weights[code] = weights.get(code, 0.0) + mv / nav
-    return nav, held_mv, weights
+        sellable_weights[code] = sellable_weights.get(code, 0.0) + min(qty, sellable_qty) * px / nav
+    return nav, held_mv, weights, sellable_weights
 
 
 def _plan_to_dict(plan: CanonicalizationPlan) -> dict[str, Any]:
@@ -809,7 +824,7 @@ def evaluate_v350_targets(scenario: Mapping[str, Any], layer: str) -> dict[str, 
             base["canonicalization"] = None
         return base
 
-    nav, held_mv, weights = _prepare_market_state(scenario)
+    nav, held_mv, weights, sellable_weights = _prepare_market_state(scenario)
     market = scenario["market"]
 
     if layer == "E1_PHASE_SPACE":
@@ -863,6 +878,7 @@ def evaluate_v350_targets(scenario: Mapping[str, Any], layer: str) -> dict[str, 
         holdings=weights,
         market=market,
         growth_target_w=budget.satellite_w * growth_share,
+        sellable_weights=sellable_weights,
     )
     base["canonicalization"] = _plan_to_dict(plan)
     return base

@@ -450,6 +450,37 @@ def test_within_cap_rotates_industry_etf_into_growth_satellite() -> None:
     assert not any(i.code in ("159549.SZ", "159207.SZ") for i in plan.intents)
 
 
+def test_derisk_respects_t_plus_one_sellable_cap() -> None:
+    plan = v35.plan_beta_preserving_canonicalization(
+        nav=100000.0,
+        risk_w=0.40,
+        eff_cap=0.25,
+        breadth_state="WEAK",
+        holdings=_holdings(**{"560390.SH": 0.40}),
+        market=_market(),
+        growth_target_w=0.05,
+        sellable_weights={"560390.SH": 0.01},
+    )
+    assert plan.mode == "DERISK"
+    assert plan.derisk_w == pytest.approx(0.01)  # capped by T+1 sellable shares
+    assert sum(intent.weight for intent in plan.intents) == pytest.approx(0.01)
+
+
+def test_canonicalization_skips_unsellable_industry_etf() -> None:
+    plan = v35.plan_beta_preserving_canonicalization(
+        nav=100000.0,
+        risk_w=0.20,
+        eff_cap=0.25,
+        breadth_state="NEUTRAL",
+        holdings=_holdings(**{"560390.SH": 0.20}),
+        market=_market(),
+        growth_target_w=0.075,
+        sellable_weights={"560390.SH": 0.0},
+    )
+    assert plan.mode == "HOLD"
+    assert plan.intents == ()
+
+
 def test_canonicalization_skips_sub_1000_ticket() -> None:
     plan = v35.plan_beta_preserving_canonicalization(
         nav=10000.0,

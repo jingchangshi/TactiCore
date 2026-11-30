@@ -1850,6 +1850,22 @@ def main() -> int:
         ).strip(),
         "versions": {k: version(k) for k in ("rqalpha", "vectorbt")},
         "slippage": {"vbt_per_side": VBT_SLIPPAGE, "rqalpha_per_side": RQA_SLIPPAGE},
+        "execution_model": {
+            "vbt": {
+                "A0_V341_CASH": "EXACT_TARGET_WEIGHTS",
+                "E1_PHASE_SPACE": "EXACT_TARGET_WEIGHTS",
+                "E2_SHIELD_CONVEXITY": "EXACT_TARGET_WEIGHTS",
+                "E3_BETA_PRESERVING": (
+                    "VBT_APPROX_INDUSTRY_FREE_SEED: the VBT seed holds only target risk ETFs, so "
+                    "there is no non-target industry ETF to canonicalize and the de-risk ordering "
+                    "degenerates to pro-rata target-risk sales; E3 is judged on the native RQAlpha "
+                    "69k chassis and the 6 unified accounts (G7), which implement the frozen "
+                    "industry -> non-target -> target ordering and equal-notional canonicalization."
+                ),
+            },
+            "chassis_rqa": "NATIVE_RQALPHA_6_3_0_5BP",
+            "unified_accounts": "NATIVE_RQALPHA_6_3_0_5BP_EXACT_E3_PLAN",
+        },
         "vbt": {},
         "chassis_rqa": {},
         "account_replay": {},
@@ -2655,12 +2671,15 @@ def _write_markdown_report(report: dict[str, Any]) -> str:
             f"| {leg['capture_ratio'] if leg['capture_ratio'] is not None else 'n/a'} "
             f"| {-r['true_max_dd']:.2%} | {r['full_window']['cagr']:.2%} |"
         )
+    lines.append("")
+    lines.append("*注：上表 CAGR 为 2 个月窗口年化口径，仅作诊断；门禁只看反弹腿捕获率与完整窗口真实峰值 TrueDD。*")
     lines += [
         "",
         "### 4.1 2020 新冠 V 反（非门禁诊断，PIT 失效退化说明）",
         "",
         f"- 窗口 `{report['covid_diagnostic']['window']}`；起始有效权重 `{report['covid_diagnostic']['applied_seed_weights']}`；"
         f"全部 5 只实盘 ETF 当时尚未上市，权重按规定留存现金。",
+        "- 下表 CAGR 为约 2.2 个月窗口年化口径，仅作诊断。",
         "",
         "| Arm | CAGR | MaxDD | 真实Peak TrueDD | Calmar |",
         "|---|---:|---:|---:|---:|",
@@ -2776,6 +2795,10 @@ def _write_markdown_report(report: dict[str, Any]) -> str:
         "6. **REAL_HOLDINGS**：2024 起始组合按快照静态权重 + PIT 生命周期：159558.SZ 72.67%、516080.SH 8.39% 可交易，"
         "560390.SH/159241.SZ/159278.SZ 当时未上市按 §2.3 留存现金（合计约 17.06%），另含快照现金 1.87%。",
         "7. **未修改**：`PROTOCOL_V1.md`、v3.1.0..v3.4.1 发布字节、`parity_fixtures_v331/v340/v341.json`、既有 `research/results/*` 与本仓库签名引擎均未改动。",
+        "8. **E3 执行口径**：VBT 种子只持有目标风险 ETF（金/低波/价值/成长链），不存在可规范化的非目标行业 ETF，"
+        "因此 `E3_BETA_PRESERVING` 的 VBT 臂明确标注为 `VBT_APPROX_INDUSTRY_FREE_SEED`（仅体现 35%/日去风险、按目标资产比例卖出）；"
+        "E3 的规范化（行业 ETF → 等名义免五成长卫星、T+1 可卖量约束、行业→其他非目标→目标资产顺序）由原生 RQAlpha 69k 底盘与 6 个统一账户精确实现，"
+        "G7 也以 RQAlpha 69k + 统一账户裁决。",
         "",
     ]
     return "\n".join(lines) + "\n"

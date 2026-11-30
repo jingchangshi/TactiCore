@@ -1,8 +1,8 @@
 # EXP-V3-15：V3.5.0 正交架构（E1 相位空间 / E2 盾⊕凸性 / E3 保 β 规范化）回测报告
 
 - **协议**：`research/batches/exp_v3_15_v350_orthogonal/PROTOCOL_V1.md`（`FROZEN_PROTOCOL_V1 / PRE_RESULT`）
-- **运行**：`2026-11-30T07:03:24.025481+00:00` → `2026-11-30T07:10:30.496068+00:00`（`426.47s`）
-- **Runner commit**：`9c702070cb8fb11fd6d745af64c5b5bf65b30fbc`
+- **运行**：`2026-11-30T07:11:37.448962+00:00` → `2026-11-30T07:18:12.050192+00:00`（`394.6s`）
+- **Runner commit**：`05ca7027acd46a3fc8c87cfaa5bf52e77410e455`
 - **Snapshot**：`93cfb3e05e49d11e121b687930dc9e5040493e3dbaf23294325040ac468947ec`
 - **Bundle**：`/home/jcshi/.rqalpha/bundle_20261126_root/bundle`
 - **版本**：`{'rqalpha': '6.3.0', 'vectorbt': '0.28.5'}`；滑点 VBT `0.0002` / RQAlpha `0.0005` 每边

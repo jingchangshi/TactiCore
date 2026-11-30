@@ -1,9 +1,9 @@
 {
   "experiment": "EXP_V3_15_V350_ORTHOGONAL",
   "protocol": "research/batches/exp_v3_15_v350_orthogonal/PROTOCOL_V1.md",
-  "started": "2026-11-30T07:03:24.025481+00:00",
+  "started": "2026-11-30T07:11:37.448962+00:00",
   "bundle_path": "/home/jcshi/.rqalpha/bundle_20261126_root/bundle",
-  "runner_commit": "9c702070cb8fb11fd6d745af64c5b5bf65b30fbc",
+  "runner_commit": "05ca7027acd46a3fc8c87cfaa5bf52e77410e455",
   "versions": {
     "rqalpha": "6.3.0",
     "vectorbt": "0.28.5"
@@ -11,6 +11,16 @@
   "slippage": {
     "vbt_per_side": 0.0002,
     "rqalpha_per_side": 0.0005
+  },
+  "execution_model": {
+    "vbt": {
+      "A0_V341_CASH": "EXACT_TARGET_WEIGHTS",
+      "E1_PHASE_SPACE": "EXACT_TARGET_WEIGHTS",
+      "E2_SHIELD_CONVEXITY": "EXACT_TARGET_WEIGHTS",
+      "E3_BETA_PRESERVING": "VBT_APPROX_INDUSTRY_FREE_SEED: the VBT seed holds only target risk ETFs, so there is no non-target industry ETF to canonicalize and the de-risk ordering degenerates to pro-rata target-risk sales; E3 is judged on the native RQAlpha 69k chassis and the 6 unified accounts (G7), which implement the frozen industry -> non-target -> target ordering and equal-notional canonicalization."
+    },
+    "chassis_rqa": "NATIVE_RQALPHA_6_3_0_5BP",
+    "unified_accounts": "NATIVE_RQALPHA_6_3_0_5BP_EXACT_E3_PLAN"
   },
   "vbt": {
     "A0_V341_CASH": {
@@ -22484,11 +22494,11 @@
     "final_candidate_all_G1_G6_pass": false
   },
   "timing": {
-    "data_and_phase_sec": 8.5,
-    "vbt_sec": 33.58,
-    "chassis_rqa_sec": 63.44,
-    "account_matrix_sec": 170.15,
-    "plateau_sec": 121.48
+    "data_and_phase_sec": 7.51,
+    "vbt_sec": 28.78,
+    "chassis_rqa_sec": 49.99,
+    "account_matrix_sec": 162.87,
+    "plateau_sec": 116.58
   },
   "snapshot_id": "93cfb3e05e49d11e121b687930dc9e5040493e3dbaf23294325040ac468947ec",
   "snapshot_hashes": {
@@ -23119,16 +23129,6 @@
       "size": 7007566
     }
   },
-  "finished": "2026-11-30T07:10:30.496068+00:00",
-  "runtime_sec": 426.47,
-  "execution_model": {
-    "vbt": {
-      "A0_V341_CASH": "EXACT_TARGET_WEIGHTS",
-      "E1_PHASE_SPACE": "EXACT_TARGET_WEIGHTS",
-      "E2_SHIELD_CONVEXITY": "EXACT_TARGET_WEIGHTS",
-      "E3_BETA_PRESERVING": "VBT_APPROX_INDUSTRY_FREE_SEED: the VBT seed holds only target risk ETFs, so there is no non-target industry ETF to canonicalize and the de-risk ordering degenerates to pro-rata target-risk sales; E3 is judged on the native RQAlpha 69k chassis and the 6 unified accounts (G7), which implement the frozen industry -> non-target -> target ordering and equal-notional canonicalization."
-    },
-    "chassis_rqa": "NATIVE_RQALPHA_6_3_0_5BP",
-    "unified_accounts": "NATIVE_RQALPHA_6_3_0_5BP_EXACT_E3_PLAN"
-  }
+  "finished": "2026-11-30T07:18:12.050192+00:00",
+  "runtime_sec": 394.6
 }

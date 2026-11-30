@@ -227,6 +227,25 @@ def test_thrust_invalidation_requires_both_anchors_to_break() -> None:
     assert not v35.thrust_invalidated_by_prior_lows({"000300.SH": 101.0, "000905.SH": 201.0}, lows)
 
 
+def test_thrust_requires_a_non_bull_structure() -> None:
+    thrust_inputs = dict(
+        pct_above_ma20=0.45,
+        pct_above_ma20_5d_ago=0.10,
+        pct_above_ma60=0.55,
+        amount_vs_ma20=1.20,
+    )
+    bull = v35.resolve_phase_space_state(
+        value_anchor="BULL", growth_anchor="RANGE", **thrust_inputs
+    )
+    assert bull.breadth == "EXPANDING"
+    bear = v35.resolve_phase_space_state(
+        value_anchor="BEAR", growth_anchor="RANGE", **thrust_inputs
+    )
+    assert bear.breadth == "THRUST"
+    with pytest.raises(ValueError, match="thrust_requires_non_bull_structure"):
+        v35.resolve_phase_space_budget(v35.TrendLevel("BULL", "RANGE"), "THRUST", "NEUTRAL")
+
+
 @pytest.mark.parametrize(
     ("value_anchor", "growth_anchor", "breadth", "b1", "expected"),
     [

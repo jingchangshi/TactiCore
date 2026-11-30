@@ -9,7 +9,7 @@ PROTOCOL_PATH = (
     Path(__file__).resolve().parents[1]
     / "research/batches/exp_v3_15_v350_orthogonal/PROTOCOL_V1.md"
 )
-PROTOCOL_SHA256 = "b5a11e7af3982463e7580c424e46c898b9cf2b4dbd493924f89e3a0e84f5b91e"
+PROTOCOL_SHA256 = "c7b27a7860aaf6c4e088134aaa0fd0550d32fac7cd5991efe315ab5432edb3b7"
 
 
 def _protocol_text() -> str:
@@ -45,12 +45,13 @@ def test_protocol_defines_g1_to_g7_and_statistical_honesty() -> None:
         "**G2 TrueDD**",
         "**G3 2026H2 与 V 反转压力**",
         "**G4 LOYO ex-2025**",
-        "**G5 Walk-Forward**",
+        "**G5 Walk-Forward + ±5% 参数高原**",
         "**G6 多重检验**",
         "**G7 奥卡姆逐层边际**",
     ):
         assert gate in text, gate
-    assert "`N_cum = 44` 历史 V3 试验 + E1/E2/E3 三次新试验 `= 47`" in text
+    assert "`N_cum = 44` 历史 V3 试验 + E1/E2/E3 三次新试验 + 18 组参数高原扰动 `= 65`" in text
+    assert "`±5%` 参数高原" in text
     assert "`PBO_with_perturb`" in text
     assert "`REAL_HOLDINGS_V_REVERSAL`" in text
     assert "`BLOCKED_DATA`" in text

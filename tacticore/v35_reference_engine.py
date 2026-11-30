@@ -233,17 +233,29 @@ def resolve_phase_space_state(
     amount_vs_ma20: float,
     thrust_invalidated: bool = False,
 ) -> PhaseSpaceState:
-    """Compute the (L_t, V_t) phase-space state from T-close inputs only."""
-    return PhaseSpaceState(
-        trend=classify_trend_level(value_anchor, growth_anchor),
-        breadth=classify_breadth_velocity(
+    """Compute the (L_t, V_t) phase-space state from T-close inputs only.
+
+    THRUST is a recovery from a bearish/corrective structure, so it is demoted to
+    the ordinary breadth classification when both anchors are non-bear and at
+    least one is BULL (the market is already in a bullish structure).
+    """
+    trend = classify_trend_level(value_anchor, growth_anchor)
+    breadth = classify_breadth_velocity(
+        pct_above_ma20=pct_above_ma20,
+        pct_above_ma20_5d_ago=pct_above_ma20_5d_ago,
+        pct_above_ma60=pct_above_ma60,
+        amount_vs_ma20=amount_vs_ma20,
+        thrust_invalidated=thrust_invalidated,
+    )
+    if breadth == "THRUST" and trend.n_bull >= 1 and trend.n_bear == 0:
+        breadth = classify_breadth_velocity(
             pct_above_ma20=pct_above_ma20,
             pct_above_ma20_5d_ago=pct_above_ma20_5d_ago,
             pct_above_ma60=pct_above_ma60,
             amount_vs_ma20=amount_vs_ma20,
-            thrust_invalidated=thrust_invalidated,
-        ),
-    )
+            thrust_invalidated=True,
+        )
+    return PhaseSpaceState(trend=trend, breadth=breadth)
 
 
 def resolve_phase_space_class(L_t: TrendLevel, V_t: BreadthState) -> PhaseClass:
@@ -261,6 +273,8 @@ def resolve_phase_space_class(L_t: TrendLevel, V_t: BreadthState) -> PhaseClass:
 
 def resolve_phase_space_budget(L_t: TrendLevel, V_t: BreadthState, b1_state: B1State) -> float:
     """E1: single stateless phase-space budget, replacing regime/ICE-timer/M2 branches."""
+    if V_t == "THRUST" and L_t.n_bull >= 1 and L_t.n_bear == 0:
+        raise ValueError("thrust_requires_non_bull_structure")
     if b1_state not in PHASE_BUDGET_MATRIX:
         raise ValueError(f"invalid_b1_state:{b1_state}")
     return PHASE_BUDGET_MATRIX[b1_state][resolve_phase_space_class(L_t, V_t)]

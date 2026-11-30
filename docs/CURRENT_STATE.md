@@ -94,6 +94,10 @@ External Evidence Gate 与 PIT Tradability Gate。
 
 > 详细跨仓证据矩阵见顶层文档 `AShareInvestor/docs/v3-offensive-system/V3_ACCEPTANCE_INTEGRATION_20261125.md` 与 `RESEARCH_LEDGER.md` 条目 [RL-057..RL-063](RESEARCH_LEDGER.md#rl-057-a-%E5%B7%A5%E4%BD%9C%E5%8D%95tdx-%E5%85%8D%E8%B4%B9%E8%A1%8C%E6%83%85%E4%B8%8E-s2r1s4cr1-%E7%AD%89%E4%BB%B7%E6%80%A7%E8%A3%81%E5%86%B3)。**目前无部署、无实盘、无自动定时调度、真实前瞻观测数为 `0`**（默认生产台账目录 `~/.local/share/tacticore-v3-prospective-ledger` 不存在）。
 
+### 0. `EXP-V3-15` / `v3.5.0` 正交升级裁决（2026-11-30，未签发）
+
+`EXP-V3-15` 已完成并归档为 **`NEGATIVE_NO_V350`**：最终候选 `A0_V341_CASH`；E1 相位空间、E2 盾⊕凸性、E3 保 β 规范化均未通过 G7 严格单步边际与 G1..G6 门槛，E1->E2、E2->E3 按预注册规则 `REJECTED_NOT_REACHED_STRICT_SINGLE_STEP`。未生成 `v3.5.0` 发布、未生成 `parity_fixtures_v350.json`、未切换 `FinanceMCP`。`v3.4.1`（canonical `58f5b5acca881d95da364caf6c802efa936e005ce239415483283860b4db4bbe`）仍是唯一已签生产基线，参数冻结期不变。详见 `RESEARCH_LEDGER.md` RL-074 与 [结果](../research/results/EXP_V3_15_V350_ORTHOGONAL.md)。同一轮 Wave 1A 的 Mode-E SSOT 修复与双向执行护栏只是 `v3.4.1` 口径修复，不改已签策略哈希，待所有者决定是否合入。
+
 ### 1. 已批准生产语义 vs 未批准实验／阻断项目
 
 - **已批准生产规格（边界清晰，非运行授权）**：

@@ -894,4 +894,16 @@
   - **两处边界残差豁免披露**：① **残差 A**（`RQA 69k IS CAGR 3.05% vs A0 3.22%`，`-0.17pp`）系 `A0_69k` 旧底盘高单价国债整手向下截断在 2020 年形成的偶然红利（VBT `3.14% > 2.95%`、RQA `100k 2.91% > 2.54%`，且 `B1_69k` IS Calmar 提升 `+25.6%`），严禁回溯调参；② **残差 B**（`LEGACY70_100000` `True Peak DD = -12.80%`、净回撤 `-13.01%`）系期初强注 70% 单一半导体 ETF 的历史不可达极端初值冲击（已压降 `A0` `-16.82%` / 45 天穿 `-15%` 至 `0` 天穿线、`0` L2 锁），因该单元 `stock_bp1` 已实现盈亏 `-¥1,126.41`（`PF=0.958`，总归因 `+¥3,990.17`），强制保留 `NAV >= ¥95,000` 解锁前复核门控。
 - 证据：`research/ashare/reports/exp_v3_13_report.{md,json}`、`research/ashare/reports/exp_v3_14_report.{md,json}`、`AShareInvestor/docs/v3-offensive-system/POLICY_AMENDMENT_20261128_V340.md`（提交 `8d177ec97305be932af4f13d8914b462a75972e2`）、`AShareInvestor/docs/v3-offensive-system/conformance/parity_fixtures_v340.json`、[v3_offensive_policy_release_v3.4.0.json](../research/ashare/releases/v3_offensive_policy_release_v3.4.0.json)。
 
+## RL-074 `EXP-V3-15`：`v3.5.0` 正交架构（E1 相位空间 / E2 盾⊕凸性 / E3 保 β 规范化）阶梯消融否定归档
+
+- 研究域：`research/batches/exp_v3_15_v350_orthogonal/PROTOCOL_V1.md`（冻结于任何结果之前）、`tacticore/v35_reference_engine.py`、`research/ashare/exp_v3_15_backtest.py`。数据：`bundle_20261126_root`（`2018-01-02..2026-11-26`）、`v3_snapshot_20261126`；最终洁净运行 `runner_commit=05ca702`，snapshot `93cfb3e05e49d11e121b687930dc9e5040493e3dbaf23294325040ac468947ec`，`vectorbt 0.28.5` / `rqalpha 6.3.0`，VBT 2bp/边、RQAlpha 5bp/边。
+- 状态：CLOSED（**`NEGATIVE_NO_V350`**；最终候选 `A0_V341_CASH`；未签发 `v3.5.0`，未生成 `parity_fixtures_v350.json`，未切换 `FinanceMCP`；`v3.4.1` 仍为唯一已签生产基线，参数冻结期不变）。日期：2026-11-30。
+- 实证与裁决：
+  - **VBT 全窗（CAGR / MaxDD / Calmar）**：`A0_V341_CASH` `3.98% / -11.47% / 0.347`；`E1_PHASE_SPACE` `3.76% / -12.81% / 0.293`；`E2_SHIELD_CONVEXITY` `2.98% / -12.98% / 0.229`；`E3_BETA_PRESERVING` `2.91% / -14.02% / 0.208`。
+  - **原生 RQAlpha `69k`（CAGR / MaxDD / Calmar）**：`A0` `3.40% / -12.51% / 0.272`；`E1` `3.03% / -13.53% / 0.224`；`E2` `2.14% / -14.65% / 0.146`；`E3` `0.72% / -18.72% / 0.038`。`100k` 同向更差（`A0` `3.53% / -12.24% / 0.288`，`E3` `1.30% / -17.58% / 0.074`）。
+  - **`REAL_HOLDINGS_V_REVERSAL`（2024-09-24..2024-10-08）捕获率**：`A0 0.4626`；`E1 0.3165`；`E2 0.2971`；`E3 0.3337`；完整窗口 `TrueDD` 均较 `A0 -5.97%` 恶化（`-7.87% / -7.85% / -7.95%`）。
+  - **G1..G6**：四臂全部 `FAIL`（`A0` 为相对基线，`G1` Calmar lift `0.0%`；`G6` 累积 `DSR_prob_cum=0.8545`、`PBO_distinct=0.5265`、`PBO_with_perturb=0.467`，均未达门槛）。
+  - **G7 严格单步**：`A0->E1` `FAIL`（`ΔCalmar=-0.0479`、`ΔDD=-1.021pp`、`ΔIS CAGR=+1.180pp`、`ΔOOS CAGR=-3.834pp`、账户 TrueDD 不劣化 `FAIL`）；`E1->E2`、`E2->E3` 按严格单步规则 `REJECTED_NOT_REACHED_STRICT_SINGLE_STEP`。
+- 披露：`N_cum=65`（44 历史 + E1/E2/E3 3 次 + 18 组高原扰动）；`PROTOCOL_V1` §11 的 `N_cum=47` 为修订前笔误，§9.2/G6 的 65 为操作口径；VBT 的 `E3` 为 `VBT_APPROX_INDUSTRY_FREE_SEED` 近似，E3 规范化由原生 RQAlpha `69k` 与 6 个统一账户裁决；现金蓄水池按 0 名义收益保守处理；2020 新冠切片因实盘 5 只 ETF 当时未上市，按 PIT 退化为现金起始诊断，非门禁。
+- 证据：`research/ashare/reports/exp_v3_15_report.{md,json}`、`research/results/EXP_V3_15_V350_ORTHOGONAL.{md,json}`；`AShareInvestor/docs/v3-offensive-system/POLICY_AMENDMENT_DRAFT_V350.md`（`REJECTED_BY_EXP_V3_15 / NOT_ADOPTED`）。
 

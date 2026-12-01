@@ -20,6 +20,7 @@ from tacticore.cash_yield import (
     cash_equivalent_daily_accrual_factor,
     daily_accrual_factor_from_annual_rate,
     daily_accrual_factor_from_series,
+    daily_accrual_factors_from_series,
     load_adjusted_close_series,
     resolve_cash_equivalent_accrual,
 )
@@ -78,6 +79,29 @@ def test_missing_series_raises_instead_of_silently_zeroing() -> None:
         daily_accrual_factor_from_series([])
     with pytest.raises(CashYieldError, match="cash_equivalent_series_too_short:1"):
         resolve_cash_equivalent_accrual(prices=[1.0])
+    with pytest.raises(CashYieldError, match="cash_equivalent_series_too_short:0"):
+        daily_accrual_factors_from_series([])
+    with pytest.raises(CashYieldError, match="cash_equivalent_series_too_short:1"):
+        daily_accrual_factors_from_series([1.0])
+
+
+def test_daily_accrual_factors_from_series_returns_causal_path() -> None:
+    factors = daily_accrual_factors_from_series([100.0, 110.0, 99.0])
+
+    assert factors == pytest.approx([1.1, 0.9], rel=0, abs=1e-12)
+    assert len(factors) == 2
+
+
+def test_daily_accrual_factors_product_matches_geometric_mean() -> None:
+    prices = [100.0, 110.0, 99.0, 108.9]
+    factors = daily_accrual_factors_from_series(prices)
+    product = 1.0
+    for factor in factors:
+        product *= factor
+
+    assert product ** (1.0 / (len(prices) - 1)) == pytest.approx(
+        daily_accrual_factor_from_series(prices), rel=0, abs=1e-12
+    )
 
 
 def test_missing_symbol_column_raises_explicit_error(tmp_path: Path) -> None:
@@ -95,12 +119,14 @@ def test_missing_csv_file_raises_explicit_error(tmp_path: Path) -> None:
         load_adjusted_close_series(tmp_path / "does-not-exist.csv")
 
 
-@pytest.mark.parametrize("bad_price", [0.0, -1.0, float("nan"), float("inf")])
+@pytest.mark.parametrize("bad_price", [0.0, -1.0, float("nan"), float("inf"), float("-inf")])
 def test_invalid_prices_raise_explicit_error(bad_price: float) -> None:
     with pytest.raises(CashYieldError, match="cash_equivalent_invalid_price"):
         daily_accrual_factor_from_series([1.0, bad_price])
     with pytest.raises(CashYieldError, match="cash_equivalent_invalid_price"):
         resolve_cash_equivalent_accrual(prices=[bad_price, 1.0])
+    with pytest.raises(CashYieldError, match="cash_equivalent_invalid_price"):
+        daily_accrual_factors_from_series([1.0, bad_price])
 
 
 def test_declared_annual_rate_is_compounded_not_zero() -> None:

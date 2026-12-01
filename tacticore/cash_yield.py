@@ -16,7 +16,9 @@ CSV 路径（标准复权日线，首列 `date`，其余列为 `ts_code`）。
 日度因子的两种口径：
 
 - ``daily_accrual_factor_from_series``：复权价格序列的每交易日几何平均增长因子，
-  直接用于逐日累乘现金余额；
+  用于报告与全窗汇总；
+- ``daily_accrual_factors_from_series``：复权价格序列的逐交易日因果增长因子
+  ``P_t / P_{t-1}``，用于需要恢复每日现金余额路径的场景；
 - ``calendar_annualized_rate_from_series``：按 `365.25` 自然日折算的年化收益率，
   用于报告与基准对账（`511880.SS` 2018-2026 即 `+1.95%`）。
 """
@@ -118,6 +120,23 @@ def daily_accrual_factor_from_series(prices: Sequence[float]) -> float:
         raise CashYieldError(f"cash_equivalent_series_too_short:{len(values)}")
     intervals = len(values) - 1
     return _require_factor((values[-1] / values[0]) ** (1.0 / intervals))
+
+
+def daily_accrual_factors_from_series(prices: Sequence[float]) -> list[float]:
+    """由标准复权日线价格序列计算逐交易日因果计息因子 ``P_t / P_{t-1}``。
+
+    返回长度为 ``len(prices) - 1`` 的因子序列；第 ``i`` 项对应区间
+    ``prices[i-1] -> prices[i]``，不使用全窗几何均值替代，也不填充 `0`/`1`。
+    序列不足两个观测、价格非正或非有限时显式抛错。
+    """
+
+    values = [_require_positive_price(price) for price in prices]
+    if len(values) < 2:
+        raise CashYieldError(f"cash_equivalent_series_too_short:{len(values)}")
+    return [
+        _require_factor(current / previous)
+        for previous, current in zip(values[:-1], values[1:], strict=True)
+    ]
 
 
 def annualized_rate_from_daily_factor(
@@ -304,6 +323,7 @@ __all__ = [
     "cash_equivalent_daily_accrual_factor",
     "daily_accrual_factor_from_annual_rate",
     "daily_accrual_factor_from_series",
+    "daily_accrual_factors_from_series",
     "load_adjusted_close_series",
     "resolve_cash_equivalent_accrual",
 ]

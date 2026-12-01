@@ -2597,6 +2597,45 @@ def test_holding_name_accepts_chinese_labels(tmp_path: Path) -> None:
     assert ledger.verify_ledger(root)["status"] == "OK"
 
 
+@pytest.mark.parametrize(
+    ("total_cost", "expected_total", "type_invalid"),
+    [
+        pytest.param(-700, -700, False, id="negative-cents"),
+        pytest.param(None, None, False, id="nullable"),
+        pytest.param(True, None, True, id="boolean"),
+        pytest.param(-700.5, None, True, id="fractional-cents"),
+    ],
+)
+def test_holding_diluted_total_cost_ingest_round_trip(
+    tmp_path: Path,
+    total_cost: int | float | bool | None,
+    expected_total: int | None,
+    type_invalid: bool,
+) -> None:
+    root = init(tmp_path)
+    brief = make_brief(
+        holdings=[
+            _holding(
+                quantity=1,
+                diluted_total_cost_cents=total_cost,
+                diluted_cost_per_share=-6.995,
+                upstream_extension={"proposed_exit": "not a valuation fact"},
+            )
+        ]
+    )
+    assert ingest(tmp_path, brief)["status"] == "INGESTED"
+    (valuation,) = ledger.read_events(root, "VALUATION")
+    (holding,) = valuation["content"]["holdings"]
+    assert set(holding) == ledger.VALUATION_HOLDING_KEYS
+    assert "upstream_extension" not in holding
+    assert holding["diluted_total_cost_cents"] == expected_total
+    assert holding["diluted_cost_per_share"] == -6.995
+    field = "holdings[0].diluted_total_cost_cents"
+    assert (field in valuation["missing_fields"]) == (expected_total is None)
+    assert (f"{field}_type_invalid" in valuation["missing_fields"]) == type_invalid
+    assert ledger.verify_ledger(root)["status"] == "OK"
+
+
 def test_holding_wrongly_typed_optional_field_is_nulled(tmp_path: Path) -> None:
     """holdings[] 可选字段类型不符（如 name 是对象）→ 置空并记缺失，不原样落盘。"""
     root = init(tmp_path)

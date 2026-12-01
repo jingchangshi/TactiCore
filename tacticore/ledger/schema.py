@@ -561,7 +561,7 @@ HOLDING_TYPES: dict[str, str] = {
     "price_source": "code",
     "latest_bar_date": "date?",
     "diluted_cost_per_share": "number?",
-    "diluted_total_cost_cents": "int?",
+    "diluted_total_cost_cents": "signed_int?",
     "cost_basis": "enum?",
 }
 
@@ -753,12 +753,8 @@ def _project_typed_value(
         if not isinstance(value, bool):
             raise LedgerRefusal(f"{label} 必须是布尔值")
         return value
-    if base == "int":
-        if isinstance(value, bool) or not isinstance(value, int):
-            raise LedgerRefusal(f"{label} 必须是整数")
-        if value < 0:
-            raise LedgerRefusal(f"{label} 必须 >= 0")
-        return value
+    if base in {"int", "signed_int"}:
+        return _require_int(value, label=label, minimum=0 if base == "int" else None)
     if base == "number":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise LedgerRefusal(f"{label} 必须是数值")

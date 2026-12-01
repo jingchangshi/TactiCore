@@ -161,20 +161,24 @@ def passes_quality_core_v2(
     fundamental: dict[str, Any] | None,
     trade_date: str,
 ) -> tuple[bool, str | None]:
-    """Evaluate 40-quarter PIT QualityCore v2 stock filter with strict ann_date <= T."""
+    """Evaluate the PIT QualityCore v2 filter with end_date <= ann_date <= T."""
     if not fundamental:
         return False, "MISSING_FUNDAMENTAL"
     ann_raw = fundamental.get("ann_date")
     end_raw = fundamental.get("end_date")
     if not ann_raw or not end_raw:
         return False, "MISSING_DATES"
-    t_str = _norm_yyyymmdd(trade_date)
-    ann_str = _norm_yyyymmdd(str(ann_raw))
-    end_str = _norm_yyyymmdd(str(end_raw))
-    if ann_str > t_str:
+    try:
+        t_day = _parse_date(trade_date)
+        ann_day = _parse_date(str(ann_raw))
+        end_str = _norm_yyyymmdd(str(end_raw))
+        end_day = _parse_date(end_str)
+    except (AttributeError, TypeError, ValueError):
+        return False, "INVALID_FINANCIAL_DATES"
+    if not end_day <= ann_day <= t_day:
         return False, "LOOKAHEAD_ANN_DATE"
 
-    age_days = (_parse_date(t_str) - _parse_date(end_str)).days
+    age_days = (t_day - end_day).days
     if age_days < 0 or age_days > 550:
         return False, "STALE_OR_FUTURE_REPORT"
 

@@ -18,6 +18,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 # 研究侧候选 verifier 装配：导入即按 candidate_id 注册 S2_R1 / S4C_R1。
 from research.experiments.prospective_candidates import (
     S2_DECISION_DERIVED_FIELDS,
@@ -28,6 +30,11 @@ from research.experiments.prospective_candidates import (
     S4COfficialObservationVerifier,
     validate_s2_signal_targets,
 )
+from tacticore.evidence import fields as _fields
+from tacticore.evidence import observations as _observations
+from tacticore.evidence import rqalpha_artifact as _rqalpha_artifact
+from tacticore.evidence import seal as _seal
+from tacticore.evidence import vintage as _vintage
 from tacticore.evidence.fields import (
     HASH_HEX_LENGTH,
     parse_finite_float,
@@ -121,6 +128,17 @@ LEGACY_R1_DATA_SOURCE = "Tushare Pro"
 LEGACY_R1_ADJUSTMENT_TYPE = "后复权（原始收盘价 × fund_adj 复权因子，将因子变化视为分红再投资）"
 #: 已退役数据源客户端包：候选 manifest 中记录其历史版本，但运行环境不再安装。
 RETIRED_DATA_SOURCE_PACKAGES = frozenset({"tushare"})
+
+_LEGACY_MODULES = (_fields, _seal, _vintage, _rqalpha_artifact, _observations)
+
+
+def __getattr__(name: str) -> Any:
+    """旧私有符号（如 `_require_mapping`）的只读兼容查找；不参与 patch seam。"""
+    for module in _LEGACY_MODULES:
+        if hasattr(module, name):
+            return getattr(module, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "CALENDAR_VINTAGE_FILE",

@@ -18,6 +18,16 @@
 
 from __future__ import annotations
 
+# 研究侧候选 verifier 装配：导入即按 candidate_id 注册 S2_R1 / S4C_R1。
+from research.experiments.prospective_candidates import (
+    S2_DECISION_DERIVED_FIELDS,
+    S2_EXECUTION_DECISION_FIELDS,
+    S4C_DECISION_DERIVED_FIELDS,
+    S4C_EXECUTION_DECISION_FIELDS,
+    S2OfficialObservationVerifier,
+    S4COfficialObservationVerifier,
+    validate_s2_signal_targets,
+)
 from tacticore.evidence.fields import (
     HASH_HEX_LENGTH,
     parse_finite_float,
@@ -111,17 +121,6 @@ LEGACY_R1_DATA_SOURCE = "Tushare Pro"
 LEGACY_R1_ADJUSTMENT_TYPE = "后复权（原始收盘价 × fund_adj 复权因子，将因子变化视为分红再投资）"
 #: 已退役数据源客户端包：候选 manifest 中记录其历史版本，但运行环境不再安装。
 RETIRED_DATA_SOURCE_PACKAGES = frozenset({"tushare"})
-
-# 研究侧候选 verifier 装配：导入即按 candidate_id 注册 S2_R1 / S4C_R1。
-from research.experiments.prospective_candidates import (  # noqa: E402
-    S2_DECISION_DERIVED_FIELDS,
-    S2_EXECUTION_DECISION_FIELDS,
-    S4C_DECISION_DERIVED_FIELDS,
-    S4C_EXECUTION_DECISION_FIELDS,
-    S2OfficialObservationVerifier,
-    S4COfficialObservationVerifier,
-    validate_s2_signal_targets,
-)
 
 __all__ = [
     "CALENDAR_VINTAGE_FILE",

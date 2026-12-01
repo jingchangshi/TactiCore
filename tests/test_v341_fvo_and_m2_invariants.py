@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from research.batches.exp_v3_11_v330_integration.run import BOND_SET_TS
+from tacticore.v34.constants import BOND_SET_TS
 from tacticore.v34_reference_engine import (
     FvoResolution,
     evaluate_v340_decision,

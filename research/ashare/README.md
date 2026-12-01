@@ -51,7 +51,7 @@ tacticore.engines.vectorbt_adapter.run_target_weights()   ← 未修改，直接
 ## 运行测试
 
 ```bash
-cd /home/jcshi/workspace/TactiCore
+cd <TactiCore 仓库根>
 .venv/bin/python -m pytest tests/test_ashare_contract.py -v
 ```
 

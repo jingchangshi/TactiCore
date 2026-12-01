@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from research.batches.exp_v3_11_v330_integration.run import BOND_SET_TS
 from research.batches.exp_v3_12_v331_architecture.decision_parity import (
     evaluate_v331_decision,
 )
+from tacticore.v34.constants import BOND_SET_TS
 
-FIXTURE_PATH = Path(
-    "/home/jcshi/workspace/AShareInvestor/docs/v3-offensive-system/conformance/parity_fixtures_v331.json"
+FIXTURE_PATH = (
+    Path(__file__).resolve().parents[1] / "tests/fixtures/conformance/parity_fixtures_v331.json"
 )
 RELEASE_V331_PATH = (
     Path(__file__).resolve().parents[1]

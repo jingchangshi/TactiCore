@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -14,8 +13,7 @@ from tacticore.strategy_release import validate_strategy_release
 
 TACTICORE_ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DIR = TACTICORE_ROOT / "research/ashare/releases"
-ASHARE_INVESTOR_ROOT = Path("/home/jcshi/workspace/AShareInvestor")
-FEE_PROFILE_DIR = ASHARE_INVESTOR_ROOT / "docs/v3-offensive-system/fee-profiles"
+AMENDMENT_DIR = TACTICORE_ROOT / "docs/policy_amendments"
 
 AMENDMENT_V340_REV = "8d177ec97305be932af4f13d8914b462a75972e2"
 AMENDMENT_V340_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261128_V340.md"
@@ -124,25 +122,15 @@ def test_v340_tamper_rejected() -> None:
         validate_strategy_release(mutated)
 
 
-@pytest.mark.skipif(
-    not (ASHARE_INVESTOR_ROOT / ".git").exists(), reason="AShareInvestor repo not present"
-)
-def test_v340_amendment_hash_and_cross_repo_parity() -> None:
-    blob = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(ASHARE_INVESTOR_ROOT),
-            "show",
-            f"{AMENDMENT_V340_REV}:{AMENDMENT_V340_PATH}",
-        ],
-        check=True,
-        capture_output=True,
-    ).stdout
+def test_v340_amendment_hash_is_pinned_to_in_repo_bytes() -> None:
+    """修订稿字节已内聚：校验仓内文件哈希等于签名记录，且引用仍指向签名提交。"""
+    amendment = AMENDMENT_DIR / Path(AMENDMENT_V340_PATH).name
+    assert amendment.is_file(), amendment
     release = _load("3.4.0")
     assert (
-        hashlib.sha256(blob).hexdigest() == release["parameters"]["policy_amendment_record_sha256"]
+        hashlib.sha256(amendment.read_bytes()).hexdigest()
+        == (release["parameters"]["policy_amendment_record_sha256"])
     )
-    copy_path = FEE_PROFILE_DIR / "v3_offensive_policy_release_v3.4.0.json"
-    assert copy_path.exists()
-    assert copy_path.read_bytes() == _path("3.4.0").read_bytes()
+    assert release["parameters"]["policy_amendment_record_ref"] == (
+        f"git:AShareInvestor@{AMENDMENT_V340_REV}:{AMENDMENT_V340_PATH}"
+    )

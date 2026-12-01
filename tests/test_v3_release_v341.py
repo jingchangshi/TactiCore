@@ -9,17 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from research.batches.exp_v3_11_v330_integration.run import BOND_SET_TS
 from tacticore.strategy_release import validate_strategy_release
+from tacticore.v34.constants import BOND_SET_TS
 from tacticore.v34_reference_engine import evaluate_v340_decision
 
 TACTICORE_ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DIR = TACTICORE_ROOT / "research/ashare/releases"
-ASHARE_INVESTOR_ROOT = Path("/home/jcshi/workspace/AShareInvestor")
-FEE_PROFILE_DIR = ASHARE_INVESTOR_ROOT / "docs/v3-offensive-system/fee-profiles"
-FIXTURE_V340_PATH = (
-    ASHARE_INVESTOR_ROOT / "docs/v3-offensive-system/conformance/parity_fixtures_v340.json"
-)
+AMENDMENT_DIR = TACTICORE_ROOT / "docs/policy_amendments"
+FIXTURE_V340_PATH = TACTICORE_ROOT / "tests/fixtures/conformance/parity_fixtures_v340.json"
 
 AMENDMENT_V341_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261130_V341.md"
 AMENDMENT_V341_SHA256 = "871b66e0cf489925ce2c63ee92b843a7f26bf9aea597eb54da8266d7476a83d2"
@@ -169,13 +166,13 @@ def test_v341_reservoir_mode_schema_rules() -> None:
         validate_strategy_release(tampered_core)
 
 
-def test_v341_amendment_record_and_cross_repo_parity() -> None:
-    record = ASHARE_INVESTOR_ROOT / AMENDMENT_V341_PATH
-    if record.exists():
-        assert hashlib.sha256(record.read_bytes()).hexdigest() == AMENDMENT_V341_SHA256
-    copy_path = FEE_PROFILE_DIR / "v3_offensive_policy_release_v3.4.1.json"
-    assert copy_path.exists()
-    assert copy_path.read_bytes() == _path("3.4.1").read_bytes()
+def test_v341_amendment_record_is_pinned_to_in_repo_bytes() -> None:
+    """v3.4.1 修订稿以仓内字节为准：哈希必须等于签名常量，且 evidence 引用它。"""
+    record = AMENDMENT_DIR / Path(AMENDMENT_V341_PATH).name
+    assert record.is_file(), record
+    assert hashlib.sha256(record.read_bytes()).hexdigest() == AMENDMENT_V341_SHA256
+    refs = {e["reference"]: e["sha256"] for e in _load("3.4.1")["evidence"]}
+    assert refs[AMENDMENT_V341_PATH] == AMENDMENT_V341_SHA256
 
 
 @pytest.mark.parametrize(

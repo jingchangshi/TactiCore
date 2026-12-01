@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import subprocess
+import os
 from pathlib import Path
 
 import pytest
@@ -14,8 +14,7 @@ from tacticore.strategy_release import validate_strategy_release
 
 TACTICORE_ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DIR = TACTICORE_ROOT / "research/ashare/releases"
-ASHARE_INVESTOR_ROOT = Path("/home/jcshi/workspace/AShareInvestor")
-FEE_PROFILE_DIR = ASHARE_INVESTOR_ROOT / "docs/v3-offensive-system/fee-profiles"
+AMENDMENT_DIR = TACTICORE_ROOT / "docs/policy_amendments"
 
 # Raw file-byte SHA-256 of the signed archives as committed before v3.2.1 existed.
 SIGNED_FILE_SHA256 = {
@@ -39,20 +38,32 @@ def _load(version: str) -> dict:
     return json.loads(_path(version).read_text(encoding="utf-8"))
 
 
+# 构建器要逐字节复现已签归档，必须读取真实 PIT 快照清单里的数据集哈希；CI 不携带
+# 该快照，因此只对以下三个「复现构建」用例登记确定性的环境守卫（见
+# scripts/test_hygiene_lint.py 的显式白名单）。所有签名字节、参数与证据一致性断言
+# 仍在前面的用例里无条件执行。
+SNAPSHOT_MANIFEST = (
+    Path(
+        os.environ.get(
+            "FINANCE_MCP_EXPORT_ROOT",
+            str(Path.home() / ".local/share/finance-mcp-ashare/exports"),
+        )
+    )
+    / "v3_snapshot_20261113/manifest.json"
+)
+
+
 def _builder_inputs_available() -> bool:
     try:
-        from research.ashare.v3_data import SNAPSHOT_DIR, WHITELIST_PATH
+        from research.ashare.v3_data import WHITELIST_PATH
     except Exception:  # noqa: BLE001 - research extras absent in a minimal env
         return False
-    amendment_repo = (ASHARE_INVESTOR_ROOT / ".git").exists()
-    return (
-        (SNAPSHOT_DIR / "manifest.json").is_file() and WHITELIST_PATH.is_file() and (amendment_repo)
-    )
+    return SNAPSHOT_MANIFEST.is_file() and WHITELIST_PATH.is_file()
 
 
 needs_inputs = pytest.mark.skipif(
     not _builder_inputs_available(),
-    reason="PIT snapshot manifest / whitelist / AShareInvestor repo not present on this host",
+    reason="requires the real PIT snapshot manifest (not shipped in CI)",
 )
 
 
@@ -140,19 +151,15 @@ def test_v321_tamper_rejected() -> None:
         validate_strategy_release(mutated)
 
 
-@pytest.mark.skipif(
-    not (ASHARE_INVESTOR_ROOT / ".git").exists(), reason="AShareInvestor repo not present"
-)
-def test_amendment_hash_is_pinned_git_blob_and_copy_parity() -> None:
-    blob = subprocess.run(
-        ["git", "-C", str(ASHARE_INVESTOR_ROOT), "show", f"{AMENDMENT_REV}:{AMENDMENT_PATH}"],
-        check=True,
-        capture_output=True,
-    ).stdout
+def test_amendment_hash_is_pinned_to_in_repo_bytes() -> None:
+    """批准记录以批准当时的字节固定；该字节现已内聚到 `docs/policy_amendments/`。"""
+    amendment = AMENDMENT_DIR / Path(AMENDMENT_PATH).name
+    assert amendment.is_file(), amendment
     release = _load("3.2.1")
     assert (
-        hashlib.sha256(blob).hexdigest() == release["parameters"]["policy_amendment_record_sha256"]
+        hashlib.sha256(amendment.read_bytes()).hexdigest()
+        == (release["parameters"]["policy_amendment_record_sha256"])
     )
-    copy_path = FEE_PROFILE_DIR / "v3_offensive_policy_release_v3.2.1.json"
-    if copy_path.exists():
-        assert copy_path.read_bytes() == _path("3.2.1").read_bytes()
+    assert release["parameters"]["policy_amendment_record_ref"] == (
+        f"git:AShareInvestor@{AMENDMENT_REV}:{AMENDMENT_PATH}"
+    )

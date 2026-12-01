@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 from research.batches.exp_v3_11_v330_integration.analytics import (
@@ -79,7 +81,11 @@ def test_fifo_roundtrip_stats_and_calendar_win_rates() -> None:
 
 
 def test_v330_target_allocation_and_bp1_gating_invariants() -> None:
-    pool = load_sector_pioneer_pool()
+    # 显式指向仓内白名单：不依赖任何外部仓或本机检出位置。
+    wl_path = Path(__file__).resolve().parents[1] / (
+        "tacticore/resources/fee_profiles/super_etf_whitelist_20261115.json"
+    )
+    pool = load_sector_pioneer_pool(wl_path=wl_path)
     assert len(pool) >= 20
     assert "159549.SZ" not in pool and "159207.SZ" not in pool and "159321.SZ" not in pool
 

@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from research.batches.exp_v3_11_v330_integration.run import BOND_SET_TS
+from tacticore.v34.constants import BOND_SET_TS
 from tacticore.v34_reference_engine import evaluate_v340_decision
 
-FIXTURE_PATH = Path(
-    "/home/jcshi/workspace/AShareInvestor/docs/v3-offensive-system/conformance/parity_fixtures_v341.json"
+FIXTURE_PATH = (
+    Path(__file__).resolve().parents[1] / "tests/fixtures/conformance/parity_fixtures_v341.json"
 )
 RELEASE_V341_PATH = (
     Path(__file__).resolve().parents[1]
@@ -86,12 +86,10 @@ def test_both_v341_cash_scenarios_match_field_by_field() -> None:
 
 def test_cash_scenarios_retain_treasury_equity_orders() -> None:
     fixtures = _load_fixtures()
-    treasury = json.loads(
-        Path(
-            "/home/jcshi/workspace/AShareInvestor/docs/v3-offensive-system/"
-            "conformance/parity_fixtures_v340.json"
-        ).read_text(encoding="utf-8")
+    treasury_fixture = (
+        Path(__file__).resolve().parents[1] / "tests/fixtures/conformance/parity_fixtures_v340.json"
     )
+    treasury = json.loads(treasury_fixture.read_text(encoding="utf-8"))
     treasury_by_id = {s["id"]: s for s in treasury["scenarios"]}
     pairs = {
         "S01_ICE10_CASH_EQUIVALENT_RESERVOIR": "S01_B1_EXTREME_UNDERVAL_ICE10_4250",

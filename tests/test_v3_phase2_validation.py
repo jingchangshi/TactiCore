@@ -15,18 +15,10 @@ from research.ashare.data.contract import sha256_file
 from tacticore.strategy_release import validate_strategy_release
 
 TACTICORE_ROOT = Path(__file__).resolve().parents[1]
-ASHARE_INVESTOR_ROOT = TACTICORE_ROOT.parent / "AShareInvestor"
+AMENDMENT_DIR = TACTICORE_ROOT / "docs/policy_amendments"
 
 RELEASE_TC_V31 = TACTICORE_ROOT / "research/ashare/releases/v3_offensive_policy_release_v3.1.0.json"
-RELEASE_AI_V31 = (
-    ASHARE_INVESTOR_ROOT
-    / "docs/v3-offensive-system/fee-profiles/v3_offensive_policy_release_v3.1.0.json"
-)
 RELEASE_TC = TACTICORE_ROOT / "research/ashare/releases/v3_offensive_policy_release_v3.2.0.json"
-RELEASE_AI = (
-    ASHARE_INVESTOR_ROOT
-    / "docs/v3-offensive-system/fee-profiles/v3_offensive_policy_release_v3.2.0.json"
-)
 
 GATE_FIELDS = (
     "Canonical mapping",
@@ -85,16 +77,15 @@ def test_goal_and_experiment_docstrings_have_required_gates() -> None:
 
 
 def test_v3_policy_release_parity_and_tamper_rejection() -> None:
+    """治理资产已内聚：本仓 releases 是唯一权威，修订稿随仓分发并可复验字节。"""
     assert RELEASE_TC_V31.exists()
-    if ASHARE_INVESTOR_ROOT.is_dir():
-        assert RELEASE_AI_V31.exists()
-        assert RELEASE_TC_V31.read_bytes() == RELEASE_AI_V31.read_bytes()
-
     assert RELEASE_TC.exists()
     raw_tc = RELEASE_TC.read_bytes()
-    if ASHARE_INVESTOR_ROOT.is_dir():
-        assert RELEASE_AI.exists()
-        assert raw_tc == RELEASE_AI.read_bytes()
+    amendment = AMENDMENT_DIR / "POLICY_AMENDMENT_20261124.md"
+    assert amendment.is_file()
+    assert (
+        sha256_file(amendment) == "c9b1fc19e40f4d21eb1b1b4d81ab07904b3c5ea235369a29dfbf0ad0c01f8ff9"
+    )
 
     payload = json.loads(raw_tc.decode("utf-8"))
     verified_hash = validate_strategy_release(payload)

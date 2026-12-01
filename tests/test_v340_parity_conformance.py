@@ -8,15 +8,15 @@ from typing import Any
 
 import pytest
 
-from research.batches.exp_v3_11_v330_integration.run import BOND_SET_TS
+from tacticore.v34.constants import BOND_SET_TS
 from tacticore.v34_reference_engine import (
     evaluate_b1_state,
     evaluate_v340_decision,
     resolve_scalar_fvo,
 )
 
-FIXTURE_PATH = Path(
-    "/home/jcshi/workspace/AShareInvestor/docs/v3-offensive-system/conformance/parity_fixtures_v340.json"
+FIXTURE_PATH = (
+    Path(__file__).resolve().parents[1] / "tests/fixtures/conformance/parity_fixtures_v340.json"
 )
 RELEASE_V340_PATH = (
     Path(__file__).resolve().parents[1]

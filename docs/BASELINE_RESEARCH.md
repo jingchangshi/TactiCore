@@ -33,7 +33,7 @@
 数据代码映射、共享策略逻辑和验证接口均已具备。实际调用仍明确失败于：
 
 ```text
-FileNotFoundError: RQAlpha bundle 目录不存在: /home/jcshi/.rqalpha
+FileNotFoundError: RQAlpha bundle 目录不存在: $HOME/.rqalpha
 ```
 
 这项外部阻塞不影响本轮 VectorBT 研究完成，也不得被描述为 RQAlpha 已验证。

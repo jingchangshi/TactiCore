@@ -5,7 +5,7 @@
 契约的价值就在于它是同一条导出路径的产物。
 
 运行：
-    cd /home/jcshi/workspace/TactiCore
+    cd <TactiCore 仓库根>
     .venv/bin/python -m pytest tests/test_ashare_contract.py -v
 """
 

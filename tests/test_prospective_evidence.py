@@ -10,6 +10,7 @@ import pytest
 from conftest import write_observations_header
 
 from research.experiments import prospective_evidence as pe
+from tacticore.evidence import observations as evidence_observations
 
 SIGNAL = pd.Timestamp("2026-09-30")
 
@@ -290,3 +291,38 @@ def test_read_event_rows_requires_the_frozen_header(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="schema 与冻结协议不一致"):
         pe.read_event_rows(path, FIELDS)
+
+
+# --- official candidate verifier injection -------------------------------------------
+
+
+def test_official_observation_without_registered_verifier_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "repo/research/shadow/s2_r1/observations.csv"
+    write_observations_header(path, FIELDS)
+    before = path.read_bytes()
+    record = dict.fromkeys(FIELDS, "")
+    record.update({"record_type": "decision", "candidate_id": "S2_R1", "signal_date": "2026-09-30"})
+    monkeypatch.setattr(evidence_observations, "_OFFICIAL_VERIFIERS", {})
+
+    with pytest.raises(ValueError, match="缺少已注册的 observation verifier"):
+        evidence_observations.append_event_row(record, path=path, fields=FIELDS)
+
+    assert path.read_bytes() == before
+
+
+def test_official_observation_verifier_is_selected_by_path_not_row_field(tmp_path: Path) -> None:
+    """S2 canonical 路径里的 S4C 行必须在 verifier 选择前被拒绝，不能借行内字段换宽松校验。"""
+    path = tmp_path / "repo/research/shadow/s2_r1/observations.csv"
+    write_observations_header(path, FIELDS)
+    before = path.read_bytes()
+    record = dict.fromkeys(FIELDS, "")
+    record.update(
+        {"record_type": "decision", "candidate_id": "S4C_R1", "signal_date": "2026-09-30"}
+    )
+
+    with pytest.raises(ValueError, match="candidate_id 必须是 S2_R1"):
+        evidence_observations.append_event_row(record, path=path, fields=FIELDS)
+
+    assert path.read_bytes() == before

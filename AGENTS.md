@@ -96,6 +96,8 @@ goal.md
 
 - `tacticore/strategies/`：策略经济语义。
 - `tacticore/engines/`：薄且可复用的框架适配。
+- `tacticore/evidence/`：候选无关的前瞻证据机制（vintage/provenance、temporal seal、RQAlpha artifact、append-only observation 协议）；候选专属 manifest/activation/月末/builder 校验留在研究侧，按 candidate_id 通过 Protocol 注入。
+- `tacticore/ledger/`：V3 前瞻台账的 schema/投影、canonical codec、manifest 与读链/排他锁、ingest 与 status；`research/experiments/v3_prospective_ledger.py` 只保留旧 CLI 入口与兼容门面。
 - `research/experiments/`：一次性或范围明确的研究编排。
 - `research/results/`：决策相关研究产物。
 - `tests/`：保护 TactiCore 自有语义，不复测框架内部实现。

@@ -20,6 +20,7 @@ from conftest import (
 
 from research.experiments import prospective_evidence as pe
 from research.experiments import run_s2_r1_shadow as s2
+from tacticore.evidence import seal
 
 SIGNAL_DATE = "2026-09-30"
 EXECUTION_DATE = "2026-10-09"
@@ -347,7 +348,7 @@ def test_naive_runner_clock_is_rejected(repo: Path, monkeypatch: pytest.MonkeyPa
     analyser, events, replayed = rqalpha_analyser_fixture(
         repo, execution_date=EXECUTION_DATE, realized_weights={list(targets)[0]: 1.0}
     )
-    monkeypatch.setattr(pe, "runner_utc_now", lambda: pd.Timestamp("2026-10-09 07:30:00"))
+    monkeypatch.setattr(seal, "runner_utc_now", lambda: pd.Timestamp("2026-10-09 07:30:00"))
 
     with pytest.raises(ValueError, match="时区"):
         pe.freeze_prospective_execution_artifact(

@@ -24,6 +24,7 @@ from research.experiments import frozen_target_replay
 from research.experiments import prospective_evidence as pe
 from research.experiments import run_s4c_r1_shadow as shadow
 from research.experiments import verify_s4c_r1_candidate as candidate
+from tacticore.evidence import seal
 
 AS_OF = pd.Timestamp("2026-09-30")
 SEAL = "2026-09-30T08:00:00+00:00"
@@ -39,7 +40,7 @@ def _frozen_runner_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     """execution 行的时间只能来自 runner 时钟；测试用注入时钟复现 fixture 时点。"""
     monkeypatch.setattr(shadow, "_now_utc_iso", lambda: EXECUTION_SEAL)
     # 新 decision 的可信时钟同样注入到 signal day 收盘后。
-    monkeypatch.setattr(pe, "runner_utc_now", lambda: pd.Timestamp(SEAL))
+    monkeypatch.setattr(seal, "runner_utc_now", lambda: pd.Timestamp(SEAL))
 
 
 def _fake_repo(tmp_path: Path) -> Path:
@@ -1149,7 +1150,7 @@ def test_direct_decision_append_requires_the_real_signal_day(
     root = _repo_with_vintage(tmp_path)
     observations = shadow.canonical_observations_path(root)
     record = _decision_record(root)
-    monkeypatch.setattr(pe, "runner_utc_now", lambda: pd.Timestamp("2026-10-01T08:00:00+00:00"))
+    monkeypatch.setattr(seal, "runner_utc_now", lambda: pd.Timestamp("2026-10-01T08:00:00+00:00"))
     before = observations.read_bytes()
 
     with pytest.raises(ValueError, match="真实上海日历日"):
@@ -1191,7 +1192,7 @@ def test_direct_decision_append_rejects_a_seal_after_the_trusted_clock(
     root = _repo_with_vintage(tmp_path)
     observations = shadow.canonical_observations_path(root)
     record = _decision_record(root)
-    monkeypatch.setattr(pe, "runner_utc_now", lambda: pd.Timestamp("2026-09-30T07:59:59+00:00"))
+    monkeypatch.setattr(seal, "runner_utc_now", lambda: pd.Timestamp("2026-09-30T07:59:59+00:00"))
     before = observations.read_bytes()
 
     with pytest.raises(ValueError, match="晚于可信上海时钟"):

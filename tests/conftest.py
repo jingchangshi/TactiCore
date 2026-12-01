@@ -29,6 +29,7 @@ from research.experiments.prospective_evidence import (
 )
 from research.experiments.prospective_evidence import FrozenUniverse, load_frozen_universe
 from tacticore.data.prices import load_price_csv
+from tacticore.evidence import seal
 from tacticore.strategies.global_dual_momentum import GlobalDualMomentumConfig
 
 CANONICAL_ROOT = Path(__file__).resolve().parents[1]
@@ -302,12 +303,12 @@ def injected_runner_clock(instant: str) -> Iterator[None]:
 
     生产 API 本身不可注入时间；测试要复现历史或未来 fixture 时点，只能替换这个 seam。
     """
-    original = pe.runner_utc_now
-    pe.runner_utc_now = lambda: pd.Timestamp(instant)
+    original = seal.runner_utc_now
+    seal.runner_utc_now = lambda: pd.Timestamp(instant)
     try:
         yield
     finally:
-        pe.runner_utc_now = original
+        seal.runner_utc_now = original
 
 
 def _artifact_execution_day(execution_timestamp: str) -> str:

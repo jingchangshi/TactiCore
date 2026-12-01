@@ -144,13 +144,17 @@ def build_lowvol_risk_budget_weights(
                     sig_dt, gro_list, e1.GROWTH_FALLBACKS, adj, vol_window
                 )
                 l_proxy = _mature_proxy_for_vol(sig_dt, lov_list, LOWVOL_FALLBACKS, adj, vol_window)
-                hist = pd.DataFrame(
-                    {
-                        "VALUE": adj.loc[:sig_dt, v_proxy],
-                        "GROWTH": adj.loc[:sig_dt, g_proxy],
-                        "LOW_VOL": adj.loc[:sig_dt, l_proxy],
-                    }
-                ).dropna().tail(vol_window + 1)
+                hist = (
+                    pd.DataFrame(
+                        {
+                            "VALUE": adj.loc[:sig_dt, v_proxy],
+                            "GROWTH": adj.loc[:sig_dt, g_proxy],
+                            "LOW_VOL": adj.loc[:sig_dt, l_proxy],
+                        }
+                    )
+                    .dropna()
+                    .tail(vol_window + 1)
+                )
                 require(len(hist) == vol_window + 1, f"insufficient vol history @ {sig_dt.date()}")
                 ret_df = hist.pct_change(fill_method=None).iloc[1:]
                 shares = compute_bucket_shares(ret_df, mode)
@@ -240,9 +244,9 @@ def main() -> int:
                 f.loc[:VBT_END] for f in (p.etf_adj_close, p.etf_tradability_mask, w)
             )
             validate_execution_targets(targets, prices, mask, p.etf_lifetimes)
-            rates = np.array(
-                [SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns]
-            )[None, :]
+            rates = np.array([SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns])[
+                None, :
+            ]
             eq = run_target_weights(
                 prices,
                 targets,

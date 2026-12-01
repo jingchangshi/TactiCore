@@ -216,9 +216,7 @@ def guarded_regime(prov: Any, p: Any, cache_info: dict[str, Any]) -> pd.DataFram
         and list(pd.to_datetime(df["trade_date"])) == list(p.calendar),
         "regime cache contract mismatch",
     )
-    return data.compute_v3_regime_series_202611(
-        prov, p.index_close, p.calendar, use_cache=True
-    )
+    return data.compute_v3_regime_series_202611(prov, p.index_close, p.calendar, use_cache=True)
 
 
 def research(report: dict[str, Any]) -> None:
@@ -310,8 +308,7 @@ def research(report: dict[str, Any]) -> None:
     runs = list(report["runs"].values())
     gates["order_dates"] = all(r["dates_pass"] for r in runs)
     gates["lots_and_capture"] = all(
-        r["fill_capture_pass"] and not r["commission_audit"]["illegal_non_lot_fills"]
-        for r in runs
+        r["fill_capture_pass"] and not r["commission_audit"]["illegal_non_lot_fills"] for r in runs
     )
     gates["commissions"] = all(r["commission_audit"]["fees_pass"] for r in runs)
 

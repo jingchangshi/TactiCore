@@ -265,9 +265,7 @@ def evaluate_v331_decision(scenario: dict[str, Any]) -> dict[str, Any]:
         if rem_p3_sell > 1e-6:
             nt_over = [s for s in non_target_etfs if post_p0_excess[s] > 1e-6]
             ov_target = [
-                s
-                for s in held_risk_etfs
-                if s not in non_target_etfs and post_p0_excess[s] > 1e-6
+                s for s in held_risk_etfs if s not in non_target_etfs and post_p0_excess[s] > 1e-6
             ]
             for group_syms in (nt_over, ov_target):
                 grp_ex = sum(post_p0_excess[s] for s in group_syms)

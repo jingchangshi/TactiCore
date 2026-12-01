@@ -37,6 +37,19 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+# 密码学封存字节禁区：这 8 个文件的原始字节 SHA-256 已固化进已签发
+# `StrategyRelease` 证据链（v3.2.1..v3.4.1），任何格式化都会破坏契约。
+# 由 tests/test_frozen_release_evidence_hashes.py 强制校验磁盘字节零变动。
+extend-exclude = [
+  "research/ashare/experiments/exp_v3_02_stock_swing_rqalpha.py",
+  "research/ashare/v3_data_202611.py",
+  "research/batches/exp_v3_11_v330_integration/run.py",
+  "research/batches/exp_v3_12_v331_architecture/run.py",
+  "research/batches/exp_v3_12_v331_architecture/run_r2.py",
+  "research/ashare/exp_v3_13_backtest.py",
+  "research/ashare/exp_v3_14_backtest.py",
+  "research/ashare/pit_fundamental_builder.py",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -53,6 +66,17 @@ check_untyped_defs = true
 disallow_untyped_defs = true
 no_implicit_optional = true
 warn_unused_ignores = true
+# 同上：封存脚本不得因类型注解缺失而进入检查/被自动改写。
+exclude = [
+  "^research/ashare/experiments/exp_v3_02_stock_swing_rqalpha\\.py$",
+  "^research/ashare/v3_data_202611\\.py$",
+  "^research/batches/exp_v3_11_v330_integration/run\\.py$",
+  "^research/batches/exp_v3_12_v331_architecture/run\\.py$",
+  "^research/batches/exp_v3_12_v331_architecture/run_r2\\.py$",
+  "^research/ashare/exp_v3_13_backtest\\.py$",
+  "^research/ashare/exp_v3_14_backtest\\.py$",
+  "^research/ashare/pit_fundamental_builder\\.py$",
+]
 
 [[tool.mypy.overrides]]
 module = ["rqalpha", "rqalpha.*", "vectorbt", "vectorbt.*"]

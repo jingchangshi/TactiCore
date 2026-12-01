@@ -34,9 +34,7 @@ class TieredCosts:
         return decider.calc(args)
 
 
-def audit_fills(
-    fills: list[dict[str, Any]], white: set[str], tiered: bool
-) -> dict[str, Any]:
+def audit_fills(fills: list[dict[str, Any]], white: set[str], tiered: bool) -> dict[str, Any]:
     """Audit tiered fees; separate corporate-action full liquidations from illegal odd lots."""
     normal_orders: dict[int, float] = defaultdict(float)
     super_count = 0

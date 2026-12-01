@@ -30,7 +30,9 @@ def _load_bundle_trading_dates(bundle_path: Path, start_int: int, end_int: int) 
 def _load_yield_10y(bundle_path: Path) -> pd.Series:
     with h5py.File(bundle_path / "yield_curve.h5", "r") as f:
         arr = f["data"][:]
-    s = pd.Series(arr["10Y"].astype(np.float64), index=pd.Index(arr["date"].astype(np.int64), name="date_int"))
+    s = pd.Series(
+        arr["10Y"].astype(np.float64), index=pd.Index(arr["date"].astype(np.int64), name="date_int")
+    )
     return s.sort_index().ffill()
 
 
@@ -125,11 +127,12 @@ def compute_pit_dividend_spread_series(
                 ex_ts = pd.to_datetime([str(int(x)) for x in ex_ints], errors="coerce")
                 ok_ts = np.asarray(ex_ts.notna(), dtype=bool)
                 ex_ints = ex_ints[ok_ts]
-                ex_days = (np.asarray(ex_ts[ok_ts].asi8, dtype=np.int64) // 86_400_000_000_000).astype(np.int64)
-                cash_raw = (
-                    d_arr["dividend_cash_before_tax"][ok_ts].astype(np.float64)
-                    / d_arr["round_lot"][ok_ts].astype(np.float64)
-                )
+                ex_days = (
+                    np.asarray(ex_ts[ok_ts].asi8, dtype=np.int64) // 86_400_000_000_000
+                ).astype(np.int64)
+                cash_raw = d_arr["dividend_cash_before_tax"][ok_ts].astype(np.float64) / d_arr[
+                    "round_lot"
+                ][ok_ts].astype(np.float64)
                 # Load splits to express past cash dividend in T-day per-share terms
                 if ob in h5_splits and len(h5_splits[ob]) > 0:
                     sp_arr = h5_splits[ob][:]
@@ -147,7 +150,10 @@ def compute_pit_dividend_spread_series(
 
                 # For each bar date d_t, sum cash_raw[k] / split_between(ex_date[k], d_t)
                 # where ex_date[k] <= d_t and d_t_days - ex_days[k] < 365
-                bar_days = np.array([cal_days_epoch[cal_map[int(d)]] for d in b_dts if int(d) in cal_map], dtype=np.int64)
+                bar_days = np.array(
+                    [cal_days_epoch[cal_map[int(d)]] for d in b_dts if int(d) in cal_map],
+                    dtype=np.int64,
+                )
                 bar_valid_idx = np.array([int(d) in cal_map for d in b_dts], dtype=bool)
                 b_dts_v = b_dts[bar_valid_idx]
                 c_v = closes[bar_valid_idx]
@@ -159,7 +165,9 @@ def compute_pit_dividend_spread_series(
                     sp_cum = np.cumprod(sp_fac)
                     # Cumulative split strictly BEFORE ex_ints[k] (so ex_date >= ex_ints[k] IS included!)
                     idx_before_div = np.searchsorted(sp_dts, ex_ints, side="left") - 1
-                    div_base_cum = np.where(idx_before_div >= 0, sp_cum[np.maximum(idx_before_div, 0)], 1.0)
+                    div_base_cum = np.where(
+                        idx_before_div >= 0, sp_cum[np.maximum(idx_before_div, 0)], 1.0
+                    )
                     idx_at_bar = np.searchsorted(sp_dts, b_dts_v, side="right") - 1
                     bar_cum = np.where(idx_at_bar >= 0, sp_cum[np.maximum(idx_at_bar, 0)], 1.0)
                 else:
@@ -235,7 +243,9 @@ def compute_pit_dividend_spread_series(
                 "n_top": int(k),
                 "dv_ttm_pit_top800_median": float(np.median(dv_top)),
                 "dv_ttm_pit_all_median": float(np.median(dv_act)),
-                "dv_ttm_pit_top800_pos_median": float(np.median(dv_pos)) if len(dv_pos) > 0 else 0.0,
+                "dv_ttm_pit_top800_pos_median": float(np.median(dv_pos))
+                if len(dv_pos) > 0
+                else 0.0,
                 "y_10y": float(y10.get(int(dt_int), np.nan)),
             }
         )
@@ -300,7 +310,11 @@ def _validate_against_daily_basic(
     )
     db = db[(db["trade_date"] >= "20240102") & (db["trade_date"] <= "20261117")].copy()
     db = db[~db["ts_code"].str.endswith(".BJ")].copy()
-    db["rq_id"] = db["ts_code"].str.replace(".SH", ".XSHG", regex=False).str.replace(".SZ", ".XSHE", regex=False)
+    db["rq_id"] = (
+        db["ts_code"]
+        .str.replace(".SH", ".XSHG", regex=False)
+        .str.replace(".SZ", ".XSHE", regex=False)
+    )
     ob_to_col = {ob: j for j, ob in enumerate(eligible_obs)}
 
     # Build daily_basic Top-800 median using exact same liquidity mask (amt_ma20 top 800)
@@ -331,7 +345,9 @@ def _validate_against_daily_basic(
                 "pit_med": float(np.median(pit_vals)),
                 "ref_med_zero_fill": float(np.median(ref_vals)),
                 "ref_med_nonnull": float(np.median(ref_pos_vals)) if len(ref_pos_vals) else np.nan,
-                "pit_pos_med": float(np.median(pit_vals[pit_vals > 0])) if (pit_vals > 0).any() else 0.0,
+                "pit_pos_med": float(np.median(pit_vals[pit_vals > 0]))
+                if (pit_vals > 0).any()
+                else 0.0,
             }
         )
 

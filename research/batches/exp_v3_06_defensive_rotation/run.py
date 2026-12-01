@@ -126,9 +126,7 @@ def build_defensive_weights(
                     c_g = adj.at[sig_dt, GOLD_CODE]
                     m20_g = ma20_panel.at[sig_dt, GOLD_CODE]
                     mw_g = ma_w_panel.at[sig_dt, GOLD_CODE]
-                    gold_ok = bool(
-                        pd.notna(c_g) and pd.notna(mw_g) and c_g > mw_g and m20_g > mw_g
-                    )
+                    gold_ok = bool(pd.notna(c_g) and pd.notna(mw_g) and c_g > mw_g and m20_g > mw_g)
                 if gold_ok:
                     desired[GOLD_CODE] = desired.get(GOLD_CODE, 0.0) + gold_weight
         else:
@@ -266,9 +264,9 @@ def main() -> int:
                 f.loc[:VBT_END] for f in (p.etf_adj_close, p.etf_tradability_mask, w)
             )
             validate_execution_targets(targets, prices, mask, p.etf_lifetimes)
-            rates = np.array(
-                [SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns]
-            )[None, :]
+            rates = np.array([SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns])[
+                None, :
+            ]
             eq = run_target_weights(
                 prices,
                 targets,

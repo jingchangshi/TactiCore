@@ -562,9 +562,9 @@ def main() -> int:
                 f.loc[:VBT_END] for f in (p.etf_adj_close, p.etf_tradability_mask, w)
             )
             validate_execution_targets(targets_df, prices, mask, p.etf_lifetimes)
-            rates = np.array(
-                [SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns]
-            )[None, :]
+            rates = np.array([SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns])[
+                None, :
+            ]
             eq = run_target_weights(
                 prices,
                 targets_df,
@@ -593,9 +593,7 @@ def main() -> int:
                     "dates_pass": run["dates_pass"],
                     "fill_capture_pass": run["fill_capture_pass"],
                     "fees_pass": run["commission_audit"]["fees_pass"],
-                    "illegal_non_lot_fills": len(
-                        run["commission_audit"]["illegal_non_lot_fills"]
-                    ),
+                    "illegal_non_lot_fills": len(run["commission_audit"]["illegal_non_lot_fills"]),
                 }
 
         features, white_rq = _build_etf_features(p, set(prov.super_etf_codes))

@@ -60,9 +60,9 @@ def compute_recovery_overlay_series(
     cal = panels.calendar
     if mode == "baseline":
         eff_reg = regime_df["confirmed_regime"].astype(str)
-        eff_w = eff_reg.map(
-            {"OFFENSIVE": 0.85, "STRUCTURAL": 0.60, "DEFENSIVE": 0.15}
-        ).astype(float)
+        eff_w = eff_reg.map({"OFFENSIVE": 0.85, "STRUCTURAL": 0.60, "DEFENSIVE": 0.15}).astype(
+            float
+        )
         return eff_reg, eff_w, {"recovery_entries": 0, "false_breakout_stops": 0, "upgrades": 0}
 
     hs300 = panels.index_close["000300.SH"]
@@ -271,9 +271,9 @@ def main() -> int:
                 f.loc[:VBT_END] for f in (p.etf_adj_close, p.etf_tradability_mask, w)
             )
             validate_execution_targets(targets, prices, mask, p.etf_lifetimes)
-            rates = np.array(
-                [SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns]
-            )[None, :]
+            rates = np.array([SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns])[
+                None, :
+            ]
             eq = run_target_weights(
                 prices,
                 targets,

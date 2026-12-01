@@ -15,9 +15,7 @@ from research.batches.exp_v3_11_v330_integration.run import (
 
 
 def _row(c: float, ma20: float, ma60: float, ret20: float, ret60: float) -> pd.Series:
-    return pd.Series(
-        {"c": c, "raw": c, "ma20": ma20, "ma60": ma60, "ret20": ret20, "ret60": ret60}
-    )
+    return pd.Series({"c": c, "raw": c, "ma20": ma20, "ma60": ma60, "ret20": ret20, "ret60": ret60})
 
 
 def test_fifo_roundtrip_stats_and_calendar_win_rates() -> None:

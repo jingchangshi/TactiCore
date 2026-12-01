@@ -67,10 +67,18 @@ def _fetch_yield_curve_tail() -> tuple[pd.DataFrame, dict[str, Any]]:
         dt_int = int(dt_str.replace("-", ""))
         if 20261026 <= dt_int <= CUTOFF_NEW:
             em_map[dt_int] = {
-                "2Y": float(r["EMM00588704"]) / 100.0 if r.get("EMM00588704") is not None else np.nan,
-                "5Y": float(r["EMM00166462"]) / 100.0 if r.get("EMM00166462") is not None else np.nan,
-                "10Y": float(r["EMM00166466"]) / 100.0 if r.get("EMM00166466") is not None else np.nan,
-                "30Y": float(r["EMM00166469"]) / 100.0 if r.get("EMM00166469") is not None else np.nan,
+                "2Y": float(r["EMM00588704"]) / 100.0
+                if r.get("EMM00588704") is not None
+                else np.nan,
+                "5Y": float(r["EMM00166462"]) / 100.0
+                if r.get("EMM00166462") is not None
+                else np.nan,
+                "10Y": float(r["EMM00166466"]) / 100.0
+                if r.get("EMM00166466") is not None
+                else np.nan,
+                "30Y": float(r["EMM00166469"]) / 100.0
+                if r.get("EMM00166469") is not None
+                else np.nan,
             }
 
     # 2. ChinaMoney ClsYldCurvHis (all tenors incl. 1M, 3M, 6M, 9M, 1Y, 3Y, 7Y, 15Y, 20Y, 40Y, 50Y)
@@ -118,9 +126,11 @@ def _fetch_yield_curve_tail() -> tuple[pd.DataFrame, dict[str, Any]]:
     tc = pd.read_csv(SNAPSHOT_DIR / "trade_calendar.csv", dtype=str)
     nov_dates = sorted(
         int(x)
-        for x in tc[(tc["is_open"] == "1") & (tc["cal_date"] > str(CUTOFF_OLD)) & (tc["cal_date"] <= str(CUTOFF_NEW))][
-            "cal_date"
-        ]
+        for x in tc[
+            (tc["is_open"] == "1")
+            & (tc["cal_date"] > str(CUTOFF_OLD))
+            & (tc["cal_date"] <= str(CUTOFF_NEW))
+        ]["cal_date"]
     )
 
     records: list[dict[str, Any]] = []
@@ -136,7 +146,9 @@ def _fetch_yield_curve_tail() -> tuple[pd.DataFrame, dict[str, Any]]:
                 "date": dt_int,
                 "0S": round(m1 * 0.92, 6) if np.isfinite(m1) else np.nan,
                 "1M": m1,
-                "2M": round((m1 + m3) / 2.0, 6) if (np.isfinite(m1) and np.isfinite(m3)) else np.nan,
+                "2M": round((m1 + m3) / 2.0, 6)
+                if (np.isfinite(m1) and np.isfinite(m3))
+                else np.nan,
                 "3M": m3,
                 "6M": cm.get("6M", np.nan),
                 "9M": cm.get("9M", np.nan),
@@ -188,8 +200,14 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
     # 1. Update instruments.pk for Nov 2026 delistings (002731.SZ)
     sb = pd.read_csv(SNAPSHOT_DIR / "stock_basic.csv", dtype=str)
     nov_delist = {
-        _ts_to_rq(r["ts_code"]): f"{r['delist_date'][:4]}-{r['delist_date'][4:6]}-{r['delist_date'][6:8]}"
-        for _, r in sb[sb["delist_date"].notna() & (sb["delist_date"] >= "20261030") & (~sb["ts_code"].str.endswith(".BJ"))].iterrows()
+        _ts_to_rq(
+            r["ts_code"]
+        ): f"{r['delist_date'][:4]}-{r['delist_date'][4:6]}-{r['delist_date'][6:8]}"
+        for _, r in sb[
+            sb["delist_date"].notna()
+            & (sb["delist_date"] >= "20261030")
+            & (~sb["ts_code"].str.endswith(".BJ"))
+        ].iterrows()
     }
     with open(DST_BUNDLE / "instruments.pk", "rb") as f:
         insts = pickle.load(f)
@@ -242,7 +260,9 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
     audit["indexes_updated"] = idx_updated
 
     # 3. Extend funds.h5 + fund ex_cum_factor.h5 / dividends.h5
-    fb = pd.read_csv(SNAPSHOT_DIR / "fund_daily_bars.csv", dtype={"ts_code": str, "trade_date": str})
+    fb = pd.read_csv(
+        SNAPSHOT_DIR / "fund_daily_bars.csv", dtype={"ts_code": str, "trade_date": str}
+    )
     fb = fb.sort_values(["ts_code", "trade_date"]).reset_index(drop=True)
     fb["prev_c_local"] = fb.groupby("ts_code")["close"].shift(1)
     fb_nov = fb[fb["trade_date"] > str(CUTOFF_OLD)].copy()
@@ -259,7 +279,11 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
             existing_dts = set((old["datetime"] // 1000000).tolist())
             # Infer limit ratio (20% vs 10%) from last bar
             last_row = old[-1]
-            ratio_ref = float(last_row["limit_up"] / last_row["prev_close"]) if last_row["prev_close"] > 0 else 1.1
+            ratio_ref = (
+                float(last_row["limit_up"] / last_row["prev_close"])
+                if last_row["prev_close"] > 0
+                else 1.1
+            )
             lim_pct = 0.20 if ratio_ref > 1.15 else 0.10
             grp = grp.sort_values("trade_date")
             new_rows = []
@@ -305,10 +329,10 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
     )
     adj = pd.read_csv(SNAPSHOT_DIR / "adj_factor.csv", dtype={"ts_code": str, "trade_date": str})
 
-    db_tail = db[db["trade_date"] >= str(CUTOFF_OLD)].merge(
-        pl[pl["trade_date"] >= str(CUTOFF_OLD)], on=["ts_code", "trade_date"], how="left"
-    ).merge(
-        adj[adj["trade_date"] >= str(CUTOFF_OLD)], on=["ts_code", "trade_date"], how="left"
+    db_tail = (
+        db[db["trade_date"] >= str(CUTOFF_OLD)]
+        .merge(pl[pl["trade_date"] >= str(CUTOFF_OLD)], on=["ts_code", "trade_date"], how="left")
+        .merge(adj[adj["trade_date"] >= str(CUTOFF_OLD)], on=["ts_code", "trade_date"], how="left")
     )
     db_tail = db_tail.sort_values(["ts_code", "trade_date"]).reset_index(drop=True)
     db_tail["prev_c_local"] = db_tail.groupby("ts_code")["close"].shift(1)
@@ -345,7 +369,9 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
                     continue
                 pre_c = float(r["pre_close"])
                 up_l = float(r["up_limit"]) if pd.notna(r["up_limit"]) else round(pre_c * 1.1, 2)
-                dn_l = float(r["down_limit"]) if pd.notna(r["down_limit"]) else round(pre_c * 0.9, 2)
+                dn_l = (
+                    float(r["down_limit"]) if pd.notna(r["down_limit"]) else round(pre_c * 0.9, 2)
+                )
                 new_rows.append(
                     (
                         dt_int * 1000000,
@@ -360,10 +386,16 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
                         float(r["amount"]) * 1000.0,
                     )
                 )
-                if pd.notna(r["adj_factor"]) and pd.notna(r["prev_adj"]) and float(r["prev_adj"]) > 0:
+                if (
+                    pd.notna(r["adj_factor"])
+                    and pd.notna(r["prev_adj"])
+                    and float(r["prev_adj"]) > 0
+                ):
                     mult = float(r["adj_factor"]) / float(r["prev_adj"])
                     if abs(mult - 1.0) > 1e-8:
-                        prev_c_l = float(r["prev_c_local"]) if pd.notna(r["prev_c_local"]) else pre_c
+                        prev_c_l = (
+                            float(r["prev_c_local"]) if pd.notna(r["prev_c_local"]) else pre_c
+                        )
                         stock_ex_events.setdefault(rq_id, []).append(
                             (dt_int, mult, prev_c_l, pre_c, prev_dt_int)
                         )
@@ -393,7 +425,11 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
         dtype_sp = h5_sp["000001.XSHE"].dtype
 
         for rq_id, evs in stock_ex_events.items():
-            old_ex = h5_ex[rq_id][:] if rq_id in h5_ex else np.array([(20050104000000, 1.0)], dtype=dtype_ex)
+            old_ex = (
+                h5_ex[rq_id][:]
+                if rq_id in h5_ex
+                else np.array([(20050104000000, 1.0)], dtype=dtype_ex)
+            )
             existing_ex_dts = set((old_ex["start_date"] // 1000000).tolist())
             cur_val = float(old_ex[-1]["ex_cum_factor"])
             new_ex = []
@@ -407,10 +443,14 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
                 ratio = prev_c / pre_c if pre_c > 0 else 1.0
                 if ratio >= 1.08:
                     old_sp = h5_sp[rq_id][:] if rq_id in h5_sp else np.empty(0, dtype=dtype_sp)
-                    ex_sp_dts = set((old_sp["ex_date"] // 1000000).tolist()) if len(old_sp) else set()
+                    ex_sp_dts = (
+                        set((old_sp["ex_date"] // 1000000).tolist()) if len(old_sp) else set()
+                    )
                     if dt_int not in ex_sp_dts:
                         sf = round(ratio, 4)
-                        add_sp = np.array([(dt_int * 1000000, sf, round(sf * 10.0, 4), 10.0)], dtype=dtype_sp)
+                        add_sp = np.array(
+                            [(dt_int * 1000000, sf, round(sf * 10.0, 4), 10.0)], dtype=dtype_sp
+                        )
                         merged_sp = np.concatenate([old_sp, add_sp]) if len(old_sp) else add_sp
                         merged_sp.sort(order="ex_date")
                         _replace_h5_dataset(h5_sp, rq_id, merged_sp)
@@ -418,11 +458,24 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
                 else:
                     cash_per_share = max(0.0, prev_c - pre_c)
                     if cash_per_share > 0.001:
-                        old_dv = h5_div[rq_id][:] if rq_id in h5_div else np.empty(0, dtype=dtype_div)
-                        ex_dv_dts = set(old_dv["ex_dividend_date"].tolist()) if len(old_dv) else set()
+                        old_dv = (
+                            h5_div[rq_id][:] if rq_id in h5_div else np.empty(0, dtype=dtype_div)
+                        )
+                        ex_dv_dts = (
+                            set(old_dv["ex_dividend_date"].tolist()) if len(old_dv) else set()
+                        )
                         if dt_int not in ex_dv_dts:
                             add_dv = np.array(
-                                [(prev_dt_int, prev_dt_int, round(cash_per_share * 10.0, 4), dt_int, dt_int, 10.0)],
+                                [
+                                    (
+                                        prev_dt_int,
+                                        prev_dt_int,
+                                        round(cash_per_share * 10.0, 4),
+                                        dt_int,
+                                        dt_int,
+                                        10.0,
+                                    )
+                                ],
                                 dtype=dtype_div,
                             )
                             merged_dv = np.concatenate([old_dv, add_dv]) if len(old_dv) else add_dv
@@ -437,7 +490,11 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
                 ex_updated += 1
 
         for rq_id, evs in fund_ex_events.items():
-            old_ex = h5_ex[rq_id][:] if rq_id in h5_ex else np.array([(20050104000000, 1.0)], dtype=dtype_ex)
+            old_ex = (
+                h5_ex[rq_id][:]
+                if rq_id in h5_ex
+                else np.array([(20050104000000, 1.0)], dtype=dtype_ex)
+            )
             existing_ex_dts = set((old_ex["start_date"] // 1000000).tolist())
             cur_val = float(old_ex[-1]["ex_cum_factor"])
             new_ex = []
@@ -477,11 +534,18 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
     tc = pd.read_csv(SNAPSHOT_DIR / "trade_calendar.csv", dtype=str)
     nov_dates = [
         int(x)
-        for x in tc[(tc["is_open"] == "1") & (tc["cal_date"] > str(CUTOFF_OLD)) & (tc["cal_date"] <= str(CUTOFF_NEW))][
-            "cal_date"
-        ]
+        for x in tc[
+            (tc["is_open"] == "1")
+            & (tc["cal_date"] > str(CUTOFF_OLD))
+            & (tc["cal_date"] <= str(CUTOFF_NEW))
+        ]["cal_date"]
     ]
-    sb_st_rq = {_ts_to_rq(c) for c in sb[sb["name"].str.contains("ST", na=False) & (~sb["ts_code"].str.endswith(".BJ"))]["ts_code"]}
+    sb_st_rq = {
+        _ts_to_rq(c)
+        for c in sb[sb["name"].str.contains("ST", na=False) & (~sb["ts_code"].str.endswith(".BJ"))][
+            "ts_code"
+        ]
+    }
     st_updated = 0
     with h5py.File(DST_BUNDLE / "st_stock_days.h5", "r+") as h5f:
         for rq_id in active_nov_stocks:
@@ -491,7 +555,9 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
             if was_oct30_st or (rq_id in sb_st_rq):
                 old = h5f[rq_id][:] if rq_id in h5f else np.empty(0, dtype=np.int64)
                 dt_dtype = old.dtype if len(old) else np.int64
-                merged = np.array(sorted({int(x) for x in old.tolist()} | set(nov_dates)), dtype=dt_dtype)
+                merged = np.array(
+                    sorted({int(x) for x in old.tolist()} | set(nov_dates)), dtype=dt_dtype
+                )
                 _replace_h5_dataset(h5f, rq_id, merged)
                 st_updated += 1
     audit["st_stock_days_updated"] = st_updated
@@ -596,7 +662,12 @@ def audit_built_bundle() -> dict[str, Any]:
 
 if __name__ == "__main__":
     import sys
+
     rebuild = "--rebuild" in sys.argv
     build_audit = build_bundle_20261126(rebuild=rebuild) if rebuild else audit_built_bundle()
     rqa_audit = verify_rqalpha_2018_20261126()
-    print(json.dumps({"bundle_audit": build_audit, "rqalpha_verify": rqa_audit}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"bundle_audit": build_audit, "rqalpha_verify": rqa_audit}, ensure_ascii=False, indent=2
+        )
+    )

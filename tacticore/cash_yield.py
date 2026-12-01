@@ -59,9 +59,7 @@ class AdjustedCloseSeries:
         previous = ""
         for trade_date in self.dates:
             if not trade_date or trade_date <= previous:
-                raise CashYieldError(
-                    f"cash_equivalent_series_dates_not_increasing:{trade_date}"
-                )
+                raise CashYieldError(f"cash_equivalent_series_dates_not_increasing:{trade_date}")
             previous = trade_date
         for price in self.prices:
             _require_positive_price(price)
@@ -104,9 +102,7 @@ def _require_annual_rate(annual_rate: float) -> float:
 def _require_factor(daily_accrual_factor: float) -> float:
     factor = float(daily_accrual_factor)
     if not isfinite(factor) or factor <= 0.0:
-        raise CashYieldError(
-            f"cash_equivalent_non_positive_daily_factor:{daily_accrual_factor!r}"
-        )
+        raise CashYieldError(f"cash_equivalent_non_positive_daily_factor:{daily_accrual_factor!r}")
     return factor
 
 
@@ -178,9 +174,7 @@ def load_adjusted_close_series(
     """
 
     if start_date is not None and end_date is not None and start_date > end_date:
-        raise CashYieldError(
-            f"cash_equivalent_invalid_window:{start_date}..{end_date}"
-        )
+        raise CashYieldError(f"cash_equivalent_invalid_window:{start_date}..{end_date}")
     csv_path = Path(path)
     observations: list[tuple[str, float]] = []
     try:

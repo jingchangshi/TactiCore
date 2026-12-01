@@ -123,9 +123,7 @@ def _summarize_cell(name: str, cfg: dict[str, Any], res: dict[str, Any]) -> dict
             sum(
                 1
                 for sym in r["weights"]
-                if sym != FOCUS
-                and sym[:3] in main_pf
-                and sym.endswith((".XSHG", ".XSHE"))
+                if sym != FOCUS and sym[:3] in main_pf and sym.endswith((".XSHG", ".XSHE"))
             )
             for r in rows
         ),
@@ -288,9 +286,7 @@ def main() -> int:
             < sig_stats["bp1_tech_raw"] * 0.05,
         }
         report["verdict"] = (
-            "FULL_V3_REPLAY_VERIFIED"
-            if all(report["gates"].values())
-            else "FAILED_GATE"
+            "FULL_V3_REPLAY_VERIFIED" if all(report["gates"].values()) else "FAILED_GATE"
         )
     except Exception as exc:
         import traceback

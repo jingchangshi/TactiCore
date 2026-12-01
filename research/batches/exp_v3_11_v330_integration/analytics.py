@@ -43,9 +43,7 @@ def _summarize_trade_list(trades: list[dict[str, Any]]) -> dict[str, Any]:
     gross_loss = abs(sum(t["net_pnl"] for t in losses))
 
     avg_win_pct = float(np.mean([t["net_ret"] * 100.0 for t in wins])) if wins else None
-    avg_loss_pct = (
-        float(np.mean([t["net_ret"] * 100.0 for t in losses])) if losses else None
-    )
+    avg_loss_pct = float(np.mean([t["net_ret"] * 100.0 for t in losses])) if losses else None
     if wins and losses:
         mean_win_abs = float(np.mean([t["net_ret"] for t in wins]))
         mean_loss_abs = abs(float(np.mean([t["net_ret"] for t in losses])))

@@ -178,9 +178,9 @@ def build_sector_pioneer_weights(
     return weights, events
 
 
-def load_pit_basic_tables() -> (
-    tuple[dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]], dict[str, Any]]
-):
+def load_pit_basic_tables() -> tuple[
+    dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]], dict[str, Any]
+]:
     """Load exact-date PIT circ_mv & dv_ttm per ts_code and audit dv_ttm coverage."""
     db = pd.read_csv(
         data.AUX_DIR_202611 / "daily_basic_pit.csv",
@@ -276,9 +276,9 @@ def build_high_div_lowvol_candidates(
         if bp is None or br is None or len(bp) < 125 or len(br) != len(bp):
             continue
         c_p = pd.Series(bp["close"].astype(float))
-        v60 = (
-            c_p.pct_change().rolling(60, min_periods=60).std() * np.sqrt(252.0)
-        ).to_numpy(dtype=np.float32)
+        v60 = (c_p.pct_change().rolling(60, min_periods=60).std() * np.sqrt(252.0)).to_numpy(
+            dtype=np.float32
+        )
         v60[:60] = np.nan
         dts = (bp["datetime"] // 1000000).astype(np.int64)
         mask = np.isin(dts, list(cal_set))
@@ -441,11 +441,7 @@ def run_standalone_stock_rqalpha(
             if not pos or pos.quantity <= 0:
                 continue
             b = bar_dict[ob]
-            is_ld = (
-                np.isfinite(b.limit_down)
-                and b.limit_down > 0
-                and b.open <= b.limit_down + 1e-4
-            )
+            is_ld = np.isfinite(b.limit_down) and b.limit_down > 0 and b.open <= b.limit_down + 1e-4
             if getattr(b, "suspended", False) or np.isnan(b.open) or is_ld:
                 next_sells[ob] = rsn
                 continue
@@ -531,9 +527,9 @@ def run_standalone_stock_rqalpha(
         rqalpha_major_version=6,
     )
     cfg["mod"]["sys_accounts"] = {"stock_t1": True, "auto_switch_order_value": False}
-    raw = run_func(
-        init=init, open_auction=open_auction, handle_bar=handle_bar, config=cfg
-    )["sys_analyser"]
+    raw = run_func(init=init, open_auction=open_auction, handle_bar=handle_bar, config=cfg)[
+        "sys_analyser"
+    ]
     eq_raw = raw["portfolio"]["total_value"].astype(float)
     # Apply explicit 5bp slippage total monotonically to final net return metrics
     eq_adj = (eq_raw - slip_cum[0] * np.linspace(0.0, 1.0, len(eq_raw))).clip(lower=1.0)
@@ -596,9 +592,9 @@ def main() -> int:
                 f.loc[:VBT_END] for f in (p.etf_adj_close, p.etf_tradability_mask, w)
             )
             validate_execution_targets(targets_df, prices, mask, p.etf_lifetimes)
-            rates = np.array(
-                [SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns]
-            )[None, :]
+            rates = np.array([SUPER if c in prov.super_etf_codes else NORMAL for c in w.columns])[
+                None, :
+            ]
             eq = run_target_weights(
                 prices,
                 targets_df,

@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -30,13 +31,24 @@ from research.ashare.engines.bundle_source import (
 )
 from tacticore.data.tradability import AssetLifetime, build_tradability_mask
 
-SNAPSHOT_DIR = Path("/home/jcshi/.local/share/finance-mcp-ashare/exports/v3_snapshot_20261113")
-AUX_DIR = Path("/home/jcshi/.local/share/finance-mcp-ashare/exports/v3_aux_20261113")
-BUNDLE_PATH = Path("/home/jcshi/.rqalpha/bundle")
-WHITELIST_PATH = Path(
-    "/home/jcshi/workspace/AShareInvestor/docs/v3-offensive-system/fee-profiles/"
-    "super_etf_whitelist_20261115.json"
+
+def _user_path(env_var: str, default: Path) -> Path:
+    """按环境变量解析本机数据路径；未设置时回落到 `Path.home()` 下的默认位置。"""
+    override = os.environ.get(env_var)
+    return Path(override) if override else default
+
+
+# 本机研究快照与 RQAlpha bundle 的位置只由环境变量/用户目录决定，不写死绝对路径；
+# CI 通过清空 HOME 相关的默认根、并把数据根指向不存在的路径来确保不会静默读本机数据。
+EXPORT_ROOT = _user_path(
+    "FINANCE_MCP_EXPORT_ROOT", Path.home() / ".local/share/finance-mcp-ashare/exports"
 )
+SNAPSHOT_DIR = _user_path("TACTICORE_SNAPSHOT_DIR", EXPORT_ROOT / "v3_snapshot_20261113")
+AUX_DIR = _user_path("TACTICORE_AUX_DIR", EXPORT_ROOT / "v3_aux_20261113")
+BUNDLE_PATH = _user_path("RQALPHA_BUNDLE_PATH", Path.home() / ".rqalpha/bundle")
+# 治理资产已内聚到 TactiCore 包内；白名单默认指向仓内副本（字节由已签发 release 固定）。
+FEE_PROFILE_DIR = Path(__file__).resolve().parents[2] / "tacticore/resources/fee_profiles"
+WHITELIST_PATH = FEE_PROFILE_DIR / "super_etf_whitelist_20261115.json"
 REGIME_CACHE_PATH = AUX_DIR / "v3_regime_daily.csv"
 
 BUNDLE_CUTOFF = pd.Timestamp("2026-08-31")

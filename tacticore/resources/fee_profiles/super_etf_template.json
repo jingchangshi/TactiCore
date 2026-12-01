@@ -1,0 +1,22 @@
+{
+  "_comment": "在东方财富 App 搜索确认带【超级ETF / 万0.5免五】标签的代码后，逐只生成 code 级 profile 导入 portfolio.sqlite",
+  "id": "eastmoney-super-etf-CODE-20261115",
+  "code": "REPLACE_WITH_TS_CODE.SH",
+  "classification": "SUPER_ETF",
+  "effective_from": "20261115",
+  "values": {
+    "commission_rate": 0.00005,
+    "commission_min_cents": 0
+  },
+  "evidence": {
+    "commission_rate": {
+      "level": "CONFIRMED",
+      "source": "东方财富超级ETF名单人工核验：佣金万0.5"
+    },
+    "commission_min_cents": {
+      "level": "CONFIRMED",
+      "source": "东方财富超级ETF名单人工核验：免5元最低佣金"
+    }
+  },
+  "minimum_billing_unit": "NONE"
+}

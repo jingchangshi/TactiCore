@@ -32,7 +32,7 @@ from research.ashare.experiments import exp_v3_01_regime_super_etf as exp
 from research.batches.v3_complexity_hurdle_v2.native import NORMAL, SUPER, replay
 from tacticore.engines.vectorbt_adapter import run_target_weights, validate_execution_targets
 
-ROOT = Path("/home/jcshi/workspace/TactiCore")
+ROOT = Path(__file__).resolve().parents[3]
 STEM = ROOT / "research/results/V3_COMPLEXITY_HURDLE_V2"
 PROTOCOL = ROOT / "research/batches/v3_complexity_hurdle_v2/PROTOCOL_V2.md"
 

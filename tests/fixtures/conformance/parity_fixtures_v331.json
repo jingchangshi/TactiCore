@@ -1,0 +1,3142 @@
+{
+  "schema_version": "v331-parity-fixtures-1",
+  "policy_version": "3.3.1",
+  "policy_content_hash": "29ad8fa8e2123df838f0c53630d77e9351dd60ee0ba8ac323e77480da2f9bb50",
+  "notes": "Computed by TactiCore decision_parity.evaluate_v331_decision using select_v331_targets_upward_sticky + post-P3-SELL buy_headroom (coordinator #21 ruling).",
+  "tolerances": {
+    "target_weight_bps": 50,
+    "bond_target_tolerance_bps": 120
+  },
+  "scenarios": [
+    {
+      "id": "DEFENSIVE_LEGACY_72PCT_DAY1",
+      "description": "71.8% legacy holdings + 28.2% cash in DEFENSIVE: glide sells ~36.8%, sweeps <2% dust, buys bond, skips LOW_VOL on Day 1",
+      "as_of": "20261127",
+      "quote_ready": true,
+      "investable_nav_cny": 63200.0,
+      "cash_cny": 17810.0,
+      "regime": "DEFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 68600.0,
+        "true_peak_nav_cny": 68600.0,
+        "work_dd_bps": 787,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.8,
+          "avg_cost": 1.95
+        },
+        {
+          "code": "512480.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.3,
+          "avg_cost": 1.4
+        },
+        {
+          "code": "515790.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 12500,
+          "sellable": 12500,
+          "price": 1.0,
+          "avg_cost": 1.05
+        },
+        {
+          "code": "159241.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 900,
+          "sellable": 900,
+          "price": 1.05,
+          "avg_cost": 1.1
+        },
+        {
+          "code": "159278.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 900,
+          "sellable": 900,
+          "price": 1.05,
+          "avg_cost": 1.1
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 1500,
+        "target_weights_bps": {
+          "159207.SZ": 750,
+          "159549.SZ": 750
+        },
+        "target_bond_bps": 6546,
+        "actions_by_code": {
+          "159241.SZ": "SELL",
+          "159278.SZ": "SELL",
+          "159558.SZ": "SELL",
+          "512480.SH": "SELL",
+          "515790.SH": "SELL",
+          "159649.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159241.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 900
+          },
+          {
+            "code": "159278.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 900
+          },
+          {
+            "code": "159558.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1388,
+            "qty": 5100
+          },
+          {
+            "code": "512480.SH",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1002,
+            "qty": 5100
+          },
+          {
+            "code": "515790.SH",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 964,
+            "qty": 6400
+          },
+          {
+            "code": "159649.SZ",
+            "side": "BUY",
+            "stage": 5,
+            "reason": "BOND_RESERVOIR",
+            "target_weight_bps": 6546,
+            "qty": 41300
+          }
+        ],
+        "post_buy_risk_bps": 3369,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "DEFENSIVE_LEGACY_DAY2",
+      "description": "Post Day-1 remaining ~33.5% legacy clears 100% on Day 2, establishes 15% LOW_VOL and tops up bond reservoir; idempotent across reruns",
+      "as_of": "20261130",
+      "quote_ready": true,
+      "investable_nav_cny": 63200.0,
+      "cash_cny": 4080.0,
+      "regime": "DEFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 68600.0,
+        "true_peak_nav_cny": 68600.0,
+        "work_dd_bps": 787,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 4900,
+          "sellable": 4900,
+          "price": 1.8,
+          "avg_cost": 1.95
+        },
+        {
+          "code": "512480.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 4900,
+          "sellable": 4900,
+          "price": 1.3,
+          "avg_cost": 1.4
+        },
+        {
+          "code": "515790.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 6000,
+          "sellable": 6000,
+          "price": 1.0,
+          "avg_cost": 1.05
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 37900,
+          "sellable": 37900,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 1500,
+        "target_weights_bps": {
+          "159207.SZ": 750,
+          "159549.SZ": 750
+        },
+        "target_bond_bps": 8400,
+        "actions_by_code": {
+          "159558.SZ": "SELL",
+          "512480.SH": "SELL",
+          "515790.SH": "SELL",
+          "159207.SZ": "BUY",
+          "159549.SZ": "BUY",
+          "159649.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159558.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 4900
+          },
+          {
+            "code": "512480.SH",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 4900
+          },
+          {
+            "code": "515790.SH",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 6000
+          },
+          {
+            "code": "159207.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 750,
+            "qty": 4700
+          },
+          {
+            "code": "159549.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 750,
+            "qty": 4700
+          },
+          {
+            "code": "159649.SZ",
+            "side": "BUY",
+            "stage": 5,
+            "reason": "BOND_RESERVOIR",
+            "target_weight_bps": 8400,
+            "qty": 15100
+          }
+        ],
+        "post_buy_risk_bps": 1487,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "ICEPOINT_M2_RECOVERY_40PCT",
+      "description": "M2 breadth-thrust recovery (DEFENSIVE->RECOVERY 40%): reduces excess bond reservoir and buys 40% 1+1+2 chassis",
+      "as_of": "20261201",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 3200.0,
+      "regime": "RECOVERY",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 80000.0,
+        "true_peak_nav_cny": 80000.0,
+        "work_dd_bps": 0,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 4800,
+          "sellable": 4800,
+          "price": 1.0,
+          "avg_cost": 1.0
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 4800,
+          "sellable": 4800,
+          "price": 1.0,
+          "avg_cost": 1.0
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 67200,
+          "sellable": 67200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 4000,
+        "target_weights_bps": {
+          "159205.SZ": 1400,
+          "159207.SZ": 600,
+          "159330.SZ": 1400,
+          "159549.SZ": 600
+        },
+        "target_bond_bps": 5900,
+        "actions_by_code": {
+          "159649.SZ": "SELL",
+          "159205.SZ": "BUY",
+          "159330.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159649.SZ",
+            "side": "SELL",
+            "stage": 3,
+            "reason": "BOND_REDUCE",
+            "target_weight_bps": 5900,
+            "qty": 20000
+          },
+          {
+            "code": "159205.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1400,
+            "qty": 11200
+          },
+          {
+            "code": "159330.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1400,
+            "qty": 11200
+          }
+        ],
+        "post_buy_risk_bps": 4000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "M2_TRIGGER_MID_TRANSITION",
+      "description": "M2 recovery triggers mid-transition with 25% legacy remaining: clears legacy 100%, trims excess bond, establishes 40% RECOVERY chassis",
+      "as_of": "20261201",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 2400.0,
+      "regime": "RECOVERY",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 85000.0,
+        "true_peak_nav_cny": 85000.0,
+        "work_dd_bps": 588,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 5000,
+          "sellable": 5000,
+          "price": 4.0,
+          "avg_cost": 4.2
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 57600,
+          "sellable": 57600,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 4.0,
+          "ma20": 4.1,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 4000,
+        "target_weights_bps": {
+          "159205.SZ": 1400,
+          "159207.SZ": 600,
+          "159330.SZ": 1400,
+          "159549.SZ": 600
+        },
+        "target_bond_bps": 5900,
+        "actions_by_code": {
+          "159649.SZ": "SELL",
+          "159558.SZ": "SELL",
+          "159205.SZ": "BUY",
+          "159207.SZ": "BUY",
+          "159330.SZ": "BUY",
+          "159549.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159649.SZ",
+            "side": "SELL",
+            "stage": 3,
+            "reason": "BOND_REDUCE",
+            "target_weight_bps": 5900,
+            "qty": 10400
+          },
+          {
+            "code": "159558.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 5000
+          },
+          {
+            "code": "159205.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1400,
+            "qty": 11200
+          },
+          {
+            "code": "159207.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 600,
+            "qty": 4800
+          },
+          {
+            "code": "159330.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1400,
+            "qty": 11200
+          },
+          {
+            "code": "159549.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 600,
+            "qty": 4800
+          }
+        ],
+        "post_buy_risk_bps": 4000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "STRUCTURAL_STYLE_ROTATION",
+      "description": "STRUCTURAL GROWTH_LEADING -> VALUE_LEADING: bidirectional same-session SELL 159205.SZ + BUY 159330.SZ using post-P3-sell headroom",
+      "as_of": "20261202",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 800.0,
+      "regime": "STRUCTURAL",
+      "style": "VALUE_LEADING",
+      "prev_regime": "STRUCTURAL",
+      "prev_style": "GROWTH_LEADING",
+      "drawdown": {
+        "work_peak_nav_cny": 82000.0,
+        "true_peak_nav_cny": 82000.0,
+        "work_dd_bps": 244,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159330.SZ",
+          "sleeve_hint": "CHASSIS_VALUE",
+          "qty": 12000,
+          "sellable": 12000,
+          "price": 1.0,
+          "avg_cost": 0.98
+        },
+        {
+          "code": "159205.SZ",
+          "sleeve_hint": "CHASSIS_GROWTH",
+          "qty": 21600,
+          "sellable": 21600,
+          "price": 1.0,
+          "avg_cost": 0.98
+        },
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 31200,
+          "sellable": 31200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 6000,
+        "target_weights_bps": {
+          "159205.SZ": 1500,
+          "159207.SZ": 900,
+          "159330.SZ": 2700,
+          "159549.SZ": 900
+        },
+        "target_bond_bps": 3900,
+        "actions_by_code": {
+          "159205.SZ": "SELL",
+          "159330.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159205.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1500,
+            "qty": 9600
+          },
+          {
+            "code": "159330.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 2700,
+            "qty": 9600
+          }
+        ],
+        "post_buy_risk_bps": 6000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "DRAWDOWN_STAGE1_PROPORTIONAL_TRIM",
+      "description": "Work DD 8.5% triggers P0 STAGE1_CAP_50 proportional trim across 85% chassis down to 50% without duplicate P3-SELL, buys bond",
+      "as_of": "20261203",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 800.0,
+      "regime": "OFFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "OFFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 87432.0,
+        "true_peak_nav_cny": 87432.0,
+        "work_dd_bps": 850,
+        "circuit_breaker_status": "L1_WARN",
+        "drawdown_control_stage": "STAGE1_CAP_50",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159330.SZ",
+          "sleeve_hint": "CHASSIS_VALUE",
+          "qty": 23800,
+          "sellable": 23800,
+          "price": 1.0,
+          "avg_cost": 1.08
+        },
+        {
+          "code": "159205.SZ",
+          "sleeve_hint": "CHASSIS_GROWTH",
+          "qty": 23800,
+          "sellable": 23800,
+          "price": 1.0,
+          "avg_cost": 1.08
+        },
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 10200,
+          "sellable": 10200,
+          "price": 1.0,
+          "avg_cost": 1.04
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 10200,
+          "sellable": 10200,
+          "price": 1.0,
+          "avg_cost": 1.04
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 11200,
+          "sellable": 11200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 5000,
+        "target_weights_bps": {
+          "159205.SZ": 1750,
+          "159207.SZ": 750,
+          "159330.SZ": 1750,
+          "159549.SZ": 750
+        },
+        "target_bond_bps": 4900,
+        "actions_by_code": {
+          "159205.SZ": "SELL",
+          "159207.SZ": "SELL",
+          "159330.SZ": "SELL",
+          "159549.SZ": "SELL",
+          "159649.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159205.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE",
+            "target_weight_bps": 1750,
+            "qty": 9800
+          },
+          {
+            "code": "159207.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE",
+            "target_weight_bps": 750,
+            "qty": 4200
+          },
+          {
+            "code": "159330.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE",
+            "target_weight_bps": 1750,
+            "qty": 9800
+          },
+          {
+            "code": "159549.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE",
+            "target_weight_bps": 750,
+            "qty": 4200
+          },
+          {
+            "code": "159649.SZ",
+            "side": "BUY",
+            "stage": 5,
+            "reason": "BOND_RESERVOIR",
+            "target_weight_bps": 4900,
+            "qty": 28000
+          }
+        ],
+        "post_buy_risk_bps": 5000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "OFFENSIVE_DOWNGRADE_TO_DEFENSIVE",
+      "description": "Regime downgrade OFFENSIVE 85% -> DEFENSIVE 15%: glides non-target VALUE/GROWTH by 35%, keeps LOW_VOL, buys bond",
+      "as_of": "20261204",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 800.0,
+      "regime": "DEFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "OFFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 84200.0,
+        "true_peak_nav_cny": 84200.0,
+        "work_dd_bps": 499,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159330.SZ",
+          "sleeve_hint": "CHASSIS_VALUE",
+          "qty": 23800,
+          "sellable": 23800,
+          "price": 1.0,
+          "avg_cost": 1.02
+        },
+        {
+          "code": "159205.SZ",
+          "sleeve_hint": "CHASSIS_GROWTH",
+          "qty": 23800,
+          "sellable": 23800,
+          "price": 1.0,
+          "avg_cost": 1.02
+        },
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 10200,
+          "sellable": 10200,
+          "price": 1.0,
+          "avg_cost": 1.01
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 10200,
+          "sellable": 10200,
+          "price": 1.0,
+          "avg_cost": 1.01
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 11200,
+          "sellable": 11200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 1500,
+        "target_weights_bps": {
+          "159207.SZ": 750,
+          "159549.SZ": 750
+        },
+        "target_bond_bps": 7450,
+        "actions_by_code": {
+          "159205.SZ": "SELL",
+          "159330.SZ": "SELL",
+          "159649.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159205.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1225,
+            "qty": 14000
+          },
+          {
+            "code": "159330.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1225,
+            "qty": 14000
+          },
+          {
+            "code": "159649.SZ",
+            "side": "BUY",
+            "stage": 5,
+            "reason": "BOND_RESERVOIR",
+            "target_weight_bps": 7450,
+            "qty": 28600
+          }
+        ],
+        "post_buy_risk_bps": 5000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "DAY1_LEGACY_PLUS_STAGE1",
+      "description": "71.8% legacy at 8.10% work DD (STAGE1_CAP_50): P0 trims to 50% + P3-SELL uses remaining max(P0, glide) = 36.8% merged into 1 SELL leg per code",
+      "as_of": "20261127",
+      "quote_ready": true,
+      "investable_nav_cny": 63200.0,
+      "cash_cny": 17810.0,
+      "regime": "DEFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 68770.0,
+        "true_peak_nav_cny": 68770.0,
+        "work_dd_bps": 810,
+        "circuit_breaker_status": "L1_WARN",
+        "drawdown_control_stage": "STAGE1_CAP_50",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.8,
+          "avg_cost": 1.95
+        },
+        {
+          "code": "512480.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.3,
+          "avg_cost": 1.4
+        },
+        {
+          "code": "515790.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 12500,
+          "sellable": 12500,
+          "price": 1.0,
+          "avg_cost": 1.05
+        },
+        {
+          "code": "159241.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 900,
+          "sellable": 900,
+          "price": 1.05,
+          "avg_cost": 1.1
+        },
+        {
+          "code": "159278.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 900,
+          "sellable": 900,
+          "price": 1.05,
+          "avg_cost": 1.1
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 1500,
+        "target_weights_bps": {
+          "159207.SZ": 750,
+          "159549.SZ": 750
+        },
+        "target_bond_bps": 6400,
+        "actions_by_code": {
+          "159241.SZ": "SELL",
+          "159278.SZ": "SELL",
+          "159558.SZ": "SELL",
+          "512480.SH": "SELL",
+          "515790.SH": "SELL",
+          "159649.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159241.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 0,
+            "qty": 900
+          },
+          {
+            "code": "159278.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 0,
+            "qty": 900
+          },
+          {
+            "code": "159558.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY+REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1448,
+            "qty": 4900
+          },
+          {
+            "code": "512480.SH",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY+REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1046,
+            "qty": 4900
+          },
+          {
+            "code": "515790.SH",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY+REGIME_ALIGN_GLIDE",
+            "target_weight_bps": 1006,
+            "qty": 6100
+          },
+          {
+            "code": "159649.SZ",
+            "side": "BUY",
+            "stage": 5,
+            "reason": "BOND_RESERVOIR",
+            "target_weight_bps": 6400,
+            "qty": 40400
+          }
+        ],
+        "post_buy_risk_bps": 3514,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "L2_LOCKED_WITH_LEGACY",
+      "description": "Work DD 13.8% triggers L2_LOCKED (10% cap): P0 single-day sell (~61.8%) is NOT truncated by 35% glide cap, and zero buys are emitted",
+      "as_of": "20261205",
+      "quote_ready": true,
+      "investable_nav_cny": 63200.0,
+      "cash_cny": 17810.0,
+      "regime": "DEFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "OFFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 73320.0,
+        "true_peak_nav_cny": 73320.0,
+        "work_dd_bps": 1380,
+        "circuit_breaker_status": "L2_LOCKED",
+        "drawdown_control_stage": "L2_LOCKED",
+        "locked": true,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": true,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.8,
+          "avg_cost": 2.05
+        },
+        {
+          "code": "512480.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.3,
+          "avg_cost": 1.5
+        },
+        {
+          "code": "515790.SH",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 12500,
+          "sellable": 12500,
+          "price": 1.0,
+          "avg_cost": 1.15
+        },
+        {
+          "code": "159241.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 900,
+          "sellable": 900,
+          "price": 1.05,
+          "avg_cost": 1.2
+        },
+        {
+          "code": "159278.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 900,
+          "sellable": 900,
+          "price": 1.05,
+          "avg_cost": 1.2
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": false,
+        "router_effective_cap_bps": 1000,
+        "target_weights_bps": {},
+        "target_bond_bps": 8900,
+        "actions_by_code": {
+          "159241.SZ": "SELL",
+          "159278.SZ": "SELL",
+          "159558.SZ": "SELL",
+          "512480.SH": "SELL",
+          "515790.SH": "SELL"
+        },
+        "orders": [
+          {
+            "code": "159241.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 0,
+            "qty": 900
+          },
+          {
+            "code": "159278.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 0,
+            "qty": 900
+          },
+          {
+            "code": "159558.SZ",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 397,
+            "qty": 8600
+          },
+          {
+            "code": "512480.SH",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 286,
+            "qty": 8600
+          },
+          {
+            "code": "515790.SH",
+            "side": "SELL",
+            "stage": 0,
+            "reason": "CTRL_REDUCE_LEGACY",
+            "target_weight_bps": 275,
+            "qty": 10700
+          }
+        ],
+        "post_buy_risk_bps": 972,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "T1_SELLABLE_LT_QTY",
+      "description": "ETF 159558.SZ sellable (1000) < qty (2000) enforces T+1 sell cap while T+0 bond 159649.SZ sells full excess to fund STRUCTURAL buys",
+      "as_of": "20261206",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 24000.0,
+      "regime": "STRUCTURAL",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 80000.0,
+        "true_peak_nav_cny": 80000.0,
+        "work_dd_bps": 0,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 2000,
+          "sellable": 1000,
+          "price": 4.0,
+          "avg_cost": 4.0
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 48000,
+          "sellable": 48000,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 4.0,
+          "ma20": 4.05,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 6000,
+        "target_weights_bps": {
+          "159205.SZ": 2100,
+          "159207.SZ": 900,
+          "159330.SZ": 2100,
+          "159549.SZ": 900
+        },
+        "target_bond_bps": 3900,
+        "actions_by_code": {
+          "159649.SZ": "SELL",
+          "159558.SZ": "SELL",
+          "159205.SZ": "BUY",
+          "159207.SZ": "BUY",
+          "159330.SZ": "BUY",
+          "159549.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159649.SZ",
+            "side": "SELL",
+            "stage": 3,
+            "reason": "BOND_REDUCE",
+            "target_weight_bps": 3900,
+            "qty": 16800
+          },
+          {
+            "code": "159558.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 1000
+          },
+          {
+            "code": "159205.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 2100,
+            "qty": 16800
+          },
+          {
+            "code": "159207.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 900,
+            "qty": 7200
+          },
+          {
+            "code": "159330.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 2100,
+            "qty": 16800
+          },
+          {
+            "code": "159549.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 400,
+            "qty": 3200
+          }
+        ],
+        "post_buy_risk_bps": 6000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "HOLD_STICKY_BUY_BLOCKED",
+      "description": "Held primary VALUE 159330.SZ is temporarily buy_blocked (e.g. premium/halt): upward-only sticky keeps 159330.SZ instead of swapping to 530050.SH",
+      "as_of": "20261207",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 800.0,
+      "regime": "STRUCTURAL",
+      "style": "BALANCED",
+      "prev_regime": "STRUCTURAL",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 80000.0,
+        "true_peak_nav_cny": 80000.0,
+        "work_dd_bps": 0,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159330.SZ",
+          "sleeve_hint": "CHASSIS_VALUE",
+          "qty": 16800,
+          "sellable": 16800,
+          "price": 1.0,
+          "avg_cost": 0.98
+        },
+        {
+          "code": "159205.SZ",
+          "sleeve_hint": "CHASSIS_GROWTH",
+          "qty": 16800,
+          "sellable": 16800,
+          "price": 1.0,
+          "avg_cost": 0.98
+        },
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 31200,
+          "sellable": 31200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": true
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": false,
+        "router_effective_cap_bps": 6000,
+        "target_weights_bps": {
+          "159205.SZ": 2100,
+          "159207.SZ": 900,
+          "159330.SZ": 2100,
+          "159549.SZ": 900
+        },
+        "target_bond_bps": 3900,
+        "actions_by_code": {},
+        "orders": [],
+        "post_buy_risk_bps": 6000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": true,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "UPWARD_STICKY_UPGRADE_ONCE",
+      "description": "Held fallback VALUE 530050.SH upgrades once to higher-priority primary 159330.SZ when 159330.SZ is buyable",
+      "as_of": "20261208",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 800.0,
+      "regime": "STRUCTURAL",
+      "style": "BALANCED",
+      "prev_regime": "STRUCTURAL",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 80000.0,
+        "true_peak_nav_cny": 80000.0,
+        "work_dd_bps": 0,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "530050.SH",
+          "sleeve_hint": "CHASSIS_VALUE",
+          "qty": 16800,
+          "sellable": 16800,
+          "price": 1.0,
+          "avg_cost": 0.98
+        },
+        {
+          "code": "159205.SZ",
+          "sleeve_hint": "CHASSIS_GROWTH",
+          "qty": 16800,
+          "sellable": 16800,
+          "price": 1.0,
+          "avg_cost": 0.98
+        },
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 31200,
+          "sellable": 31200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 6000,
+        "target_weights_bps": {
+          "159205.SZ": 2100,
+          "159207.SZ": 900,
+          "159330.SZ": 2100,
+          "159549.SZ": 900
+        },
+        "target_bond_bps": 3900,
+        "actions_by_code": {
+          "530050.SH": "SELL",
+          "159330.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "530050.SH",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 16800
+          },
+          {
+            "code": "159330.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 2100,
+            "qty": 16800
+          }
+        ],
+        "post_buy_risk_bps": 6000,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "RAMP_AFTER_UNLOCK",
+      "description": "Unlock day (ramp_factor_bps=5000) in OFFENSIVE caps effective risk budget at 42.5%, sets align_due=true, overrides <5% top-up skip",
+      "as_of": "20261209",
+      "quote_ready": true,
+      "investable_nav_cny": 80000.0,
+      "cash_cny": 4000.0,
+      "regime": "OFFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "OFFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 80000.0,
+        "true_peak_nav_cny": 92000.0,
+        "work_dd_bps": 0,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": true,
+        "unlocked_today": true,
+        "trigger": false,
+        "ramp_factor_bps": 5000
+      },
+      "positions": [
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 4000,
+          "sellable": 4000,
+          "price": 1.0,
+          "avg_cost": 1.0
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 4000,
+          "sellable": 4000,
+          "price": 1.0,
+          "avg_cost": 1.0
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 68000,
+          "sellable": 68000,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 4250,
+        "target_weights_bps": {
+          "159205.SZ": 1488,
+          "159207.SZ": 638,
+          "159330.SZ": 1488,
+          "159549.SZ": 638
+        },
+        "target_bond_bps": 5650,
+        "actions_by_code": {
+          "159649.SZ": "SELL",
+          "159205.SZ": "BUY",
+          "159207.SZ": "BUY",
+          "159330.SZ": "BUY",
+          "159549.SZ": "BUY"
+        },
+        "orders": [
+          {
+            "code": "159649.SZ",
+            "side": "SELL",
+            "stage": 3,
+            "reason": "BOND_REDUCE",
+            "target_weight_bps": 5650,
+            "qty": 22800
+          },
+          {
+            "code": "159205.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1488,
+            "qty": 11900
+          },
+          {
+            "code": "159207.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 638,
+            "qty": 1100
+          },
+          {
+            "code": "159330.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 1488,
+            "qty": 11900
+          },
+          {
+            "code": "159549.SZ",
+            "side": "BUY",
+            "stage": 4,
+            "reason": "ALIGN",
+            "target_weight_bps": 637,
+            "qty": 1100
+          }
+        ],
+        "post_buy_risk_bps": 4250,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "QUOTE_NOT_READY",
+      "description": "Missing or stale market quotes (quote_ready=false): emits zero actions safely without fabricating fills",
+      "as_of": "20261210",
+      "quote_ready": false,
+      "investable_nav_cny": 63200.0,
+      "cash_cny": 17810.0,
+      "regime": "DEFENSIVE",
+      "style": "BALANCED",
+      "prev_regime": "DEFENSIVE",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 68600.0,
+        "true_peak_nav_cny": 68600.0,
+        "work_dd_bps": 787,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159558.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 10000,
+          "sellable": 10000,
+          "price": 1.8,
+          "avg_cost": 1.95
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": null,
+          "ma20": null,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": false,
+        "router_effective_cap_bps": 1500,
+        "target_weights_bps": {},
+        "target_bond_bps": 0,
+        "actions_by_code": {},
+        "orders": [],
+        "post_buy_risk_bps": 0,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": true,
+          "idempotent_if_rerun": true
+        }
+      }
+    },
+    {
+      "id": "DUST_AND_MIN_TICKET",
+      "description": "Steady STRUCTURAL: clears 1.5% non-target dust 159241.SZ, skips 3% held target top-up (<5% band), skips <5000 CNY normal-ETF bond buy",
+      "as_of": "20261211",
+      "quote_ready": true,
+      "investable_nav_cny": 40000.0,
+      "cash_cny": 6200.0,
+      "regime": "STRUCTURAL",
+      "style": "BALANCED",
+      "prev_regime": "STRUCTURAL",
+      "prev_style": "BALANCED",
+      "drawdown": {
+        "work_peak_nav_cny": 40000.0,
+        "true_peak_nav_cny": 40000.0,
+        "work_dd_bps": 0,
+        "circuit_breaker_status": "NORMAL",
+        "drawdown_control_stage": "NORMAL",
+        "locked": false,
+        "prev_locked": false,
+        "unlocked_today": false,
+        "trigger": false,
+        "ramp_factor_bps": 10000
+      },
+      "positions": [
+        {
+          "code": "159241.SZ",
+          "sleeve_hint": "UNMANAGED_LEGACY",
+          "qty": 600,
+          "sellable": 600,
+          "price": 1.0,
+          "avg_cost": 1.02
+        },
+        {
+          "code": "159330.SZ",
+          "sleeve_hint": "CHASSIS_VALUE",
+          "qty": 7200,
+          "sellable": 7200,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159205.SZ",
+          "sleeve_hint": "CHASSIS_GROWTH",
+          "qty": 8400,
+          "sellable": 8400,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159549.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 3600,
+          "sellable": 3600,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159207.SZ",
+          "sleeve_hint": "CHASSIS_LOWVOL",
+          "qty": 3600,
+          "sellable": 3600,
+          "price": 1.0,
+          "avg_cost": 0.99
+        },
+        {
+          "code": "159649.SZ",
+          "sleeve_hint": "BOND_RESERVOIR",
+          "qty": 11200,
+          "sellable": 11200,
+          "price": 1.0,
+          "avg_cost": 1.0
+        }
+      ],
+      "market": {
+        "159330.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "530050.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "510140.SH": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159205.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159337.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159549.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159207.SZ": {
+          "price": 1.0,
+          "ma20": 0.98,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159649.SZ": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511260.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "511010.SH": {
+          "price": 1.0,
+          "ma20": 1.0,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159558.SZ": {
+          "price": 1.8,
+          "ma20": 1.85,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "512480.SH": {
+          "price": 1.3,
+          "ma20": 1.32,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "515790.SH": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": false,
+          "buy_blocked": false
+        },
+        "159241.SZ": {
+          "price": 1.0,
+          "ma20": 1.02,
+          "is_super_etf": true,
+          "buy_blocked": false
+        },
+        "159278.SZ": {
+          "price": 1.05,
+          "ma20": 1.06,
+          "is_super_etf": true,
+          "buy_blocked": false
+        }
+      },
+      "expected": {
+        "align_due": true,
+        "router_effective_cap_bps": 6000,
+        "target_weights_bps": {
+          "159205.SZ": 2100,
+          "159207.SZ": 900,
+          "159330.SZ": 2100,
+          "159549.SZ": 900
+        },
+        "target_bond_bps": 3900,
+        "actions_by_code": {
+          "159241.SZ": "SELL"
+        },
+        "orders": [
+          {
+            "code": "159241.SZ",
+            "side": "SELL",
+            "stage": 4,
+            "reason": "REGIME_ALIGN_EXIT",
+            "target_weight_bps": 0,
+            "qty": 600
+          }
+        ],
+        "post_buy_risk_bps": 5700,
+        "invariants": {
+          "no_same_day_buy_and_sell": true,
+          "all_sells_le_sellable": true,
+          "chassis_etf_count_le_4": true,
+          "no_p1_sell_on_chassis": true,
+          "no_etf_hard_stop": true,
+          "post_buy_risk_le_effective_cap": true,
+          "zero_actions": false,
+          "idempotent_if_rerun": true
+        }
+      }
+    }
+  ]
+}

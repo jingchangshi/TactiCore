@@ -1,0 +1,20 @@
+{
+  "id": "user-confirmed-normal-etf-20261111",
+  "classification": "NORMAL_ETF",
+  "effective_from": "20261111",
+  "values": {
+    "commission_rate": 0.00025,
+    "commission_min_cents": 500
+  },
+  "evidence": {
+    "commission_rate": {
+      "level": "CONFIRMED",
+      "source": "用户查询东方财富账户页面（2026-11-11）：普通 ETF 佣金万2.5（最低5元）；511360/511880 无万0.5/免五标签"
+    },
+    "commission_min_cents": {
+      "level": "CONFIRMED",
+      "source": "东方财富普通场内交易最低 5 元佣金（非超级 ETF 名单）"
+    }
+  },
+  "minimum_billing_unit": "NONE"
+}

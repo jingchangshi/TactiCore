@@ -18,39 +18,61 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import subprocess
+import os
 from pathlib import Path
 from typing import Any
 
 from research.ashare.data.contract import sha256_file
-from research.ashare.v3_data import SNAPSHOT_DIR, WHITELIST_PATH
+from research.ashare.v3_data import WHITELIST_PATH
 from tacticore.strategy_release import validate_strategy_release
 
 TACTICORE_ROOT = Path(__file__).resolve().parents[2]
-ASHARE_INVESTOR_ROOT = Path("/home/jcshi/workspace/AShareInvestor")
 
 RELEASE_DIR = TACTICORE_ROOT / "research/ashare/releases"
-FEE_PROFILE_DIR = ASHARE_INVESTOR_ROOT / "docs/v3-offensive-system/fee-profiles"
+# 治理资产的内聚位置：修订稿与费率档都随 TactiCore 仓分发。
+AMENDMENT_DIR = TACTICORE_ROOT / "docs/policy_amendments"
+SIGNING_CONTEXT_PATH = AMENDMENT_DIR / "signing_context.json"
+
+
+def _signing_context() -> dict[str, str]:
+    """读取签名时的历史引用字符串（只用于逐字节复现已签发 release）。"""
+    return dict(json.loads(SIGNING_CONTEXT_PATH.read_text(encoding="utf-8")))
+
+
+def _user_path(env_var: str, default: Path) -> Path:
+    override = os.environ.get(env_var)
+    return Path(override) if override else default
+
+
+def _snapshot_root() -> Path:
+    return _user_path(
+        "FINANCE_MCP_EXPORT_ROOT", Path.home() / ".local/share/finance-mcp-ashare/exports"
+    )
+
 
 SUPPORTED_VERSIONS = ("3.1.0", "3.2.0", "3.2.1", "3.3.0", "3.3.1", "3.4.0", "3.4.1")
 DEFAULT_VERSION = "3.4.0"
 
 # 所有者批准记录：以批准当时的 git 提交固定字节（文件末尾之后会追加 v3.2.1 指纹行，
-# 因此不能用工作树当前字节作为证据哈希，否则会形成循环依赖）。
+# 因此不能用工作树当前字节作为证据哈希，否则会形成循环依赖）。修订稿字节已内聚到
+# `docs/policy_amendments/`，哈希仍按签名常量校验，引用字符串保持签名时的原文。
 AMENDMENT_REV = "4979c41dad246a6050fb71d8f2576216dfe60616"
 AMENDMENT_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261124.md"
 AMENDMENT_REFERENCE = f"git:AShareInvestor@{AMENDMENT_REV}:{AMENDMENT_PATH}"
+AMENDMENT_SHA256 = "c9b1fc19e40f4d21eb1b1b4d81ab07904b3c5ea235369a29dfbf0ad0c01f8ff9"
 AMENDMENT_V330_REV = "9c736c2f35a9be73971aacf81440343a491819ca"
 AMENDMENT_V330_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261126_V330.md"
 AMENDMENT_V330_REFERENCE = f"git:AShareInvestor@{AMENDMENT_V330_REV}:{AMENDMENT_V330_PATH}"
+AMENDMENT_V330_SHA256 = "f25e48279a59d1c71978cd239d5de4d4d7d142b18f8d4a7ff7de5411a606e034"
 AMENDMENT_V331_REV = "f91cfe1c622025cd7a846843d48232ddba04a740"
 AMENDMENT_V331_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261127_V331.md"
 AMENDMENT_V331_REFERENCE = f"git:AShareInvestor@{AMENDMENT_V331_REV}:{AMENDMENT_V331_PATH}"
+AMENDMENT_V331_SHA256 = "c1f5f0a466046a51da98ff6b0c28ab37b5652e3e2c06377e2151411c3a9e4888"
 AMENDMENT_V340_REV = "8d177ec97305be932af4f13d8914b462a75972e2"
 AMENDMENT_V340_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261128_V340.md"
 AMENDMENT_V340_REFERENCE = f"git:AShareInvestor@{AMENDMENT_V340_REV}:{AMENDMENT_V340_PATH}"
-# v3.4.1 修订记录尚未进入 AShareInvestor git 历史，以签名当日的原始工作树字节固定证据；
-# 记录引用为仓库相对路径，哈希为 raw SHA-256。
+AMENDMENT_V340_SHA256 = "1264a119cdb50bc6ae9e231f9e6e13aff6b9bed4a071d09e09c51a40581f3219"
+# v3.4.1 修订记录在签名时尚不在 AShareInvestor git 历史中，证据引用为仓库相对路径。
 AMENDMENT_V341_PATH = "docs/v3-offensive-system/POLICY_AMENDMENT_20261130_V341.md"
 AMENDMENT_V341_REFERENCE = AMENDMENT_V341_PATH
 AMENDMENT_V341_SHA256 = "871b66e0cf489925ce2c63ee92b843a7f26bf9aea597eb54da8266d7476a83d2"
@@ -60,6 +82,11 @@ V321_CONTENT_HASH = "9869bd0b0ef02336c09fbaab921f5545d069a60039957c6f58b3fa1736e
 V330_CONTENT_HASH = "e192ffc764f2bcf5ccd020e62254d1e1b518a6ab7a9074acd1d91c74a5462051"
 V331_CONTENT_HASH = "29ad8fa8e2123df838f0c53630d77e9351dd60ee0ba8ac323e77480da2f9bb50"
 V340_CONTENT_HASH = "de6879a2ea178453a7772bd51dbf0e4418380ff7d4f8f4bfd4d4904c9f128ebb"
+# 3.1.0..3.2.1 的 `implementation_sha256` 是签名时 `research/ashare/v3_data.py` 的字节，
+# 该文件此后被允许演进（数据根改为环境变量解析、白名单内聚到仓内），因此复现已签名归档时
+# 必须使用签名常量而不是工作树哈希。常量的真实性由 `tests/test_frozen_release_evidence_hashes.py`
+# 对照签名提交的 git blob 与冻结结果产物复核。
+V3_DATA_IMPLEMENTATION_SHA256 = "4ceab1b42815c7863d1f7cdbfa3948b95d61ad772a7ab90da5fc51060db79629"
 
 _EXIT_V31 = (
     "Dual-anchor regime shift, stock -8% hard stop / +15% breakeven / MA20 trailing, "
@@ -215,12 +242,13 @@ def _load_assets(extra: set[str] | None = None) -> list[str]:
     return sorted(codes)
 
 
-def git_blob_sha256(repo: Path, rev: str, path: str) -> str:
-    """SHA-256 of a file's bytes at a pinned git revision (no working-tree dependency)."""
-    blob = subprocess.run(
-        ["git", "-C", str(repo), "show", f"{rev}:{path}"], check=True, capture_output=True
-    ).stdout
-    return hashlib.sha256(blob).hexdigest()
+def amendment_sha256(basename: str, expected: str) -> str:
+    """校验仓内修订稿字节等于签名常量，返回该哈希（证据链不再依赖外部仓）。"""
+    path = AMENDMENT_DIR / basename
+    actual = sha256_file(path)
+    if actual != expected:
+        raise RuntimeError(f"signed_amendment_drift:{path}:{actual}!={expected}")
+    return actual
 
 
 def _v321_amendment_params(amendment_sha: str) -> tuple[tuple[str, str], ...]:
@@ -704,16 +732,12 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
     if version not in SUPPORTED_VERSIONS:
         raise ValueError(f"unsupported_release_version:{version}")
     if version in {"3.3.0", "3.3.1", "3.4.0", "3.4.1"}:
-        from research.ashare import v3_data_202611 as d2611
-
         impl_path = TACTICORE_ROOT / "research/ashare/v3_data_202611.py"
         impl_sha = sha256_file(impl_path)
-        snap_manifest = d2611.SNAPSHOT_DIR_202611 / "manifest.json"
-        aux_manifest = d2611.AUX_DIR_202611 / "aux_manifest.json"
-        amendment_v330_sha = git_blob_sha256(
-            ASHARE_INVESTOR_ROOT, AMENDMENT_V330_REV, AMENDMENT_V330_PATH
-        )
-        amendment_v321_sha = git_blob_sha256(ASHARE_INVESTOR_ROOT, AMENDMENT_REV, AMENDMENT_PATH)
+        snap_manifest = _snapshot_root() / "v3_snapshot_20261126/manifest.json"
+        aux_manifest = _snapshot_root() / "v3_aux_20261126/aux_manifest.json"
+        amendment_v330_sha = amendment_sha256(Path(AMENDMENT_V330_PATH).name, AMENDMENT_V330_SHA256)
+        amendment_v321_sha = amendment_sha256(Path(AMENDMENT_PATH).name, AMENDMENT_SHA256)
         ev_refs = [*_RESULT_EVIDENCE_V31, *_RESULT_EVIDENCE_V32_ADDED, *_RESULT_EVIDENCE_V330]
         if version in {"3.3.1", "3.4.0", "3.4.1"}:
             ev_refs.extend(_RESULT_EVIDENCE_V331)
@@ -722,7 +746,10 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
         evidence_v33x: list[dict[str, str]] = [
             {"reference": str(snap_manifest), "sha256": sha256_file(snap_manifest)},
             {"reference": str(aux_manifest), "sha256": sha256_file(aux_manifest)},
-            {"reference": str(WHITELIST_PATH), "sha256": sha256_file(WHITELIST_PATH)},
+            {
+                "reference": _signing_context()["super_etf_whitelist_20261115"],
+                "sha256": sha256_file(WHITELIST_PATH),
+            },
             *[{"reference": ref, "sha256": sha256_file(TACTICORE_ROOT / ref)} for ref in ev_refs],
             {"reference": AMENDMENT_V330_REFERENCE, "sha256": amendment_v330_sha},
             {
@@ -738,8 +765,8 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
         ]
         extra_assets = {"159649.SZ", "511260.SH"}
         if version in {"3.3.1", "3.4.0", "3.4.1"}:
-            amendment_v331_sha = git_blob_sha256(
-                ASHARE_INVESTOR_ROOT, AMENDMENT_V331_REV, AMENDMENT_V331_PATH
+            amendment_v331_sha = amendment_sha256(
+                Path(AMENDMENT_V331_PATH).name, AMENDMENT_V331_SHA256
             )
             evidence_v33x.append(
                 {"reference": AMENDMENT_V331_REFERENCE, "sha256": amendment_v331_sha}
@@ -754,8 +781,8 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
                     {"reference": ref, "sha256": sha256_file(TACTICORE_ROOT / ref)}
                 )
         if version in {"3.4.0", "3.4.1"}:
-            amendment_v340_sha = git_blob_sha256(
-                ASHARE_INVESTOR_ROOT, AMENDMENT_V340_REV, AMENDMENT_V340_PATH
+            amendment_v340_sha = amendment_sha256(
+                Path(AMENDMENT_V340_PATH).name, AMENDMENT_V340_SHA256
             )
             evidence_v33x.append(
                 {"reference": AMENDMENT_V340_REFERENCE, "sha256": amendment_v340_sha}
@@ -848,11 +875,14 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
         validate_strategy_release(payload_v33x)
         return payload_v33x
 
-    impl_sha = sha256_file(TACTICORE_ROOT / "research/ashare/v3_data.py")
-    manifest_path = SNAPSHOT_DIR / "manifest.json"
+    impl_sha = V3_DATA_IMPLEMENTATION_SHA256
+    manifest_path = _snapshot_root() / "v3_snapshot_20261113/manifest.json"
     evidence: list[dict[str, str]] = [
         {"reference": str(manifest_path), "sha256": sha256_file(manifest_path)},
-        {"reference": str(WHITELIST_PATH), "sha256": sha256_file(WHITELIST_PATH)},
+        {
+            "reference": _signing_context()["super_etf_whitelist_20261115"],
+            "sha256": sha256_file(WHITELIST_PATH),
+        },
     ]
     result_refs = list(_RESULT_EVIDENCE_V31)
     if version != "3.1.0":
@@ -870,7 +900,7 @@ def build_v3_release_payload(version: str = DEFAULT_VERSION) -> dict[str, Any]:
         rules = [*_RULES_COMMON, _RULE_STOCK_V3X, _RULE_SECTOR_V32]
         params = [*_PARAMS_HEAD, *_PARAMS_SECTOR_V32, *_PARAMS_TAIL]
     else:
-        amendment_sha = git_blob_sha256(ASHARE_INVESTOR_ROOT, AMENDMENT_REV, AMENDMENT_PATH)
+        amendment_sha = amendment_sha256(Path(AMENDMENT_PATH).name, AMENDMENT_SHA256)
         exit_text = _EXIT_V321
         rules = [*_RULES_COMMON, _RULE_STOCK_V321, _RULE_SECTOR_V32, *_RULES_V321_ADDED]
         params = [
@@ -938,9 +968,9 @@ def render_release(payload: dict[str, Any]) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
-def output_paths(version: str) -> tuple[Path, Path]:
-    name = release_filename(version)
-    return RELEASE_DIR / name, FEE_PROFILE_DIR / name
+def output_paths(version: str) -> tuple[Path, ...]:
+    """签名写入位置：仅仓内 `research/ashare/releases/`（治理资产已内聚于此仓）。"""
+    return (RELEASE_DIR / release_filename(version),)
 
 
 def emit_release(version: str = DEFAULT_VERSION, *, write: bool = True) -> str:

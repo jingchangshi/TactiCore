@@ -1,0 +1,4 @@
+{
+  "_comment": "签名时的证据引用字符串（历史审计数据，非当前运行路径）。build_v3_release 需要逐字节复现已签发 release JSON，因此这里保留当时写入 evidence 的白名单绝对路径；不得改写。",
+  "super_etf_whitelist_20261115": "/home/jcshi/workspace/AShareInvestor/docs/v3-offensive-system/fee-profiles/super_etf_whitelist_20261115.json"
+}

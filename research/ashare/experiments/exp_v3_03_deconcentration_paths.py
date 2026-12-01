@@ -75,7 +75,7 @@ from research.ashare.v3_data import (
 )
 from tacticore.engines.vectorbt_adapter import run_target_weights
 
-RESULTS_DIR = Path("/home/jcshi/workspace/TactiCore/research/results")
+RESULTS_DIR = Path(__file__).resolve().parents[2] / "results"
 
 CRASH_WINDOWS: tuple[tuple[str, str, pd.Timestamp, pd.Timestamp], ...] = (
     ("512480_SEMI_2021_2022", "512480.SH", pd.Timestamp("2021-08-02"), pd.Timestamp("2022-10-31")),

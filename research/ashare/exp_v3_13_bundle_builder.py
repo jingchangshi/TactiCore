@@ -1,4 +1,6 @@
-"""Losslessly extend ~/.rqalpha/bundle_202611_root/bundle to 2026-11-26 in ~/.rqalpha/bundle_20261126_root/bundle.
+"""Losslessly extend ~/.rqalpha/bundle_202611_root/bundle to 2026-11-26.
+
+Output bundle root: ~/.rqalpha/bundle_20261126_root/bundle.
 
 Strict read-only on:
 - ~/.rqalpha/bundle_202611_root/bundle
@@ -11,6 +13,7 @@ Outputs only to ~/.rqalpha/bundle_20261126_root/ and returns a structured audit 
 from __future__ import annotations
 
 import json
+import os
 import pickle
 import shutil
 import urllib.request
@@ -21,11 +24,19 @@ import h5py
 import numpy as np
 import pandas as pd
 
-SRC_BUNDLE = Path("/home/jcshi/.rqalpha/bundle_202611_root/bundle")
-DST_ROOT = Path("/home/jcshi/.rqalpha/bundle_20261126_root")
+# 数据根由环境变量/用户目录解析，不写死本机绝对路径。
+_RQALPHA_HOME = Path(os.environ.get("RQALPHA_HOME", Path.home() / ".rqalpha"))
+_EXPORT_ROOT = Path(
+    os.environ.get(
+        "FINANCE_MCP_EXPORT_ROOT",
+        Path.home() / ".local/share/finance-mcp-ashare/exports",
+    )
+)
+SRC_BUNDLE = _RQALPHA_HOME / "bundle_202611_root/bundle"
+DST_ROOT = _RQALPHA_HOME / "bundle_20261126_root"
 DST_BUNDLE = DST_ROOT / "bundle"
-SNAPSHOT_DIR = Path("/home/jcshi/.local/share/finance-mcp-ashare/exports/v3_snapshot_20261126")
-AUX_DIR = Path("/home/jcshi/.local/share/finance-mcp-ashare/exports/v3_aux_20261126")
+SNAPSHOT_DIR = _EXPORT_ROOT / "v3_snapshot_20261126"
+AUX_DIR = _EXPORT_ROOT / "v3_aux_20261126"
 
 CUTOFF_OLD = 20261030
 CUTOFF_NEW = 20261126
@@ -587,9 +598,10 @@ def build_bundle_20261126(*, rebuild: bool = True) -> dict[str, Any]:
 
 
 def verify_rqalpha_2018_20261126() -> dict[str, Any]:
-    """Run a quick native RQAlpha 6.3.0 end-to-end test 2018-01-02..2026-11-26 on the extended bundle."""
+    """Run a native RQAlpha 6.3.0 end-to-end test 2018-01-02..2026-11-26 on the extended bundle."""
     from rqalpha import run_func
     from rqalpha.api import history_bars, order_target_percent, update_universe
+
     from tacticore.engines.rqalpha_adapter import build_rqalpha_config
 
     cfg = build_rqalpha_config(

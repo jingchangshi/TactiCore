@@ -30,7 +30,7 @@ from research.batches.v3_complexity_hurdle_v2.native import NORMAL, SUPER, repla
 from research.batches.v3_complexity_hurdle_v2.run import metrics, require, reserve, utc
 from tacticore.engines.vectorbt_adapter import run_target_weights, validate_execution_targets
 
-ROOT = Path("/home/jcshi/workspace/TactiCore")
+ROOT = Path(__file__).resolve().parents[3]
 STEM = ROOT / "research/results/EXP_V3_08_ICEPOINT_RECOVERY"
 PROTOCOL = ROOT / "research/batches/exp_v3_08_icepoint_recovery/PROTOCOL_V1.md"
 

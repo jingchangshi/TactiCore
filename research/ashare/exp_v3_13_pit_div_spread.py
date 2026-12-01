@@ -7,6 +7,7 @@ v3_aux_20261126/daily_basic_pit.csv over 2024-01-02..2026-11-17.
 from __future__ import annotations
 
 import json
+import os
 import pickle
 from pathlib import Path
 from typing import Any
@@ -16,9 +17,17 @@ import numpy as np
 import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
-BUNDLE_20261126 = Path("/home/jcshi/.rqalpha/bundle_20261126_root/bundle")
-AUX_DIR = Path("/home/jcshi/.local/share/finance-mcp-ashare/exports/v3_aux_20261126")
-REPORTS_DIR = Path("/home/jcshi/workspace/TactiCore/research/ashare/reports")
+# 数据根由环境变量/用户目录解析；报告目录始终是仓内相对路径。
+_RQALPHA_HOME = Path(os.environ.get("RQALPHA_HOME", Path.home() / ".rqalpha"))
+_EXPORT_ROOT = Path(
+    os.environ.get(
+        "FINANCE_MCP_EXPORT_ROOT",
+        Path.home() / ".local/share/finance-mcp-ashare/exports",
+    )
+)
+BUNDLE_20261126 = _RQALPHA_HOME / "bundle_20261126_root/bundle"
+AUX_DIR = _EXPORT_ROOT / "v3_aux_20261126"
+REPORTS_DIR = Path(__file__).resolve().parent / "reports"
 
 
 def _load_bundle_trading_dates(bundle_path: Path, start_int: int, end_int: int) -> np.ndarray:
@@ -48,7 +57,7 @@ def compute_pit_dividend_spread_series(
     low_enter: float = 0.15,
     low_exit: float = 0.20,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Compute strictly causal 2014..2026-11-26 PIT dividend yield median, spread, and 756d percentile."""
+    """Compute strictly causal PIT dividend-yield median, spread, and 756d percentile."""
     cal_ints = _load_bundle_trading_dates(bundle_path, warmup_start_int, end_int)
     cal_ts = pd.to_datetime([str(int(d)) for d in cal_ints])
     cal_days_epoch = (cal_ts.asi8 // 86_400_000_000_000).astype(np.int64)
@@ -163,7 +172,8 @@ def compute_pit_dividend_spread_series(
                 # Precompute cumulative split factor at each split date
                 if len(sp_dts) > 0:
                     sp_cum = np.cumprod(sp_fac)
-                    # Cumulative split strictly BEFORE ex_ints[k] (so ex_date >= ex_ints[k] IS included!)
+                    # Cumulative split strictly BEFORE ex_ints[k]
+                    # (so ex_date >= ex_ints[k] IS included!)
                     idx_before_div = np.searchsorted(sp_dts, ex_ints, side="left") - 1
                     div_base_cum = np.where(
                         idx_before_div >= 0, sp_cum[np.maximum(idx_before_div, 0)], 1.0

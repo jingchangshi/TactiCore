@@ -70,7 +70,7 @@ from research.ashare.v3_data import (
 )
 from tacticore.engines.vectorbt_adapter import run_target_weights
 
-RESULTS_DIR = Path("/home/jcshi/workspace/TactiCore/research/results")
+RESULTS_DIR = Path(__file__).resolve().parents[2] / "results"
 
 WINDOWS: tuple[tuple[str, str, str, str, str], ...] = (
     ("IS_512480_19_23", "IS", "512480.SH", "2019-09-02", "2023-12-29"),

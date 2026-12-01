@@ -1,0 +1,20 @@
+{
+  "id": "user-confirmed-stock-20261111",
+  "classification": "STOCK",
+  "effective_from": "20261111",
+  "values": {
+    "commission_rate": 0.00025,
+    "commission_min_cents": 500
+  },
+  "evidence": {
+    "commission_rate": {
+      "level": "CONFIRMED",
+      "source": "用户查询东方财富账户页面（2026-11-11）：沪深主板个股佣金万2.5"
+    },
+    "commission_min_cents": {
+      "level": "CONFIRMED",
+      "source": "东方财富个股交易单笔最低佣金 5 元"
+    }
+  },
+  "minimum_billing_unit": "NONE"
+}

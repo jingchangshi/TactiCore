@@ -28,7 +28,7 @@ from research.batches.v3_account_replay_v2.stock_signals import (
     build_causal_bp1_candidates_202611,
 )
 
-ROOT = Path("/home/jcshi/workspace/TactiCore")
+ROOT = Path(__file__).resolve().parents[3]
 STEM = ROOT / "research/results/EXP_V3_05B_ACCOUNT_REPLAY_FULL"
 PROTOCOL = ROOT / "research/batches/v3_account_replay_v2/PROTOCOL_V2.md"
 

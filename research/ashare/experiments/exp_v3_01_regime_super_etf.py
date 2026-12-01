@@ -75,7 +75,7 @@ from research.ashare.v3_data import (
 from tacticore.engines.rqalpha_adapter import build_rqalpha_config
 from tacticore.engines.vectorbt_adapter import run_target_weights
 
-RESULTS_DIR = Path("/home/jcshi/workspace/TactiCore/research/results")
+RESULTS_DIR = Path(__file__).resolve().parents[2] / "results"
 
 VALUE_SUPER_ETFS = ("159330.SZ", "530050.SH", "510140.SH")
 VALUE_FALLBACKS = ("510300.SH",)

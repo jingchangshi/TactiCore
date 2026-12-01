@@ -46,7 +46,7 @@ from research.batches.v3_complexity_hurdle_v2.run import metrics, require, reser
 from tacticore.engines.rqalpha_adapter import build_rqalpha_config
 from tacticore.engines.vectorbt_adapter import run_target_weights, validate_execution_targets
 
-ROOT = Path("/home/jcshi/workspace/TactiCore")
+ROOT = Path(__file__).resolve().parents[3]
 STEM = ROOT / "research/results/EXP_V3_09_DRAWDOWN_CONTROL_V2"
 PROTOCOL = ROOT / "research/batches/exp_v3_09_drawdown_control/PROTOCOL_V2.md"
 

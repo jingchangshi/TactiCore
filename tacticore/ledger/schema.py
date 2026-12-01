@@ -208,6 +208,7 @@ LEG_STRIPPED_UPSTREAM_KEYS = frozenset(
         "net_cents",
         "quote_trade_date",
         "reason",
+        "execution_guard",
     }
 )
 
@@ -286,6 +287,9 @@ def _require_safe_code(value: object, *, label: str) -> str:
 
 
 MARKET_REGIME_TIERS = frozenset({"OFFENSIVE", "STRUCTURAL", "RECOVERY", "DEFENSIVE"})
+
+# 路由有效档位可以比原始市场档位多一个冰点窗口档；原始 regime/raw_regime 仍只允许四档。
+EFFECTIVE_REGIME_TIERS = frozenset(MARKET_REGIME_TIERS | {"ICE_10"})
 
 
 MARKET_STYLE_TIERS = frozenset({"GROWTH_LEADING", "VALUE_LEADING", "BALANCED"})
@@ -390,7 +394,7 @@ SIGNAL_ROUTER_KEYS = frozenset(
 
 
 SIGNAL_ROUTER_TYPES: dict[str, tuple[str, frozenset[str] | None]] = {
-    "effective_regime": ("enum", MARKET_REGIME_TIERS),
+    "effective_regime": ("enum", EFFECTIVE_REGIME_TIERS),
     "circuit_breaker_status": ("enum", CIRCUIT_BREAKER_STATUSES),
     "deconcentration_preemptive_active": ("bool", None),
     "policy_version": ("code", None),

@@ -1050,7 +1050,58 @@ def test_recommendation_projects_whitelisted_action_keys_only(tmp_path: Path) ->
     assert leg["quantity"] == 100
 
 
-def test_recommendation_rejects_unknown_action_key(tmp_path: Path) -> None:
+def test_recommendation_strips_financemcp_execution_guard_without_creating_fills(
+    tmp_path: Path,
+) -> None:
+    root = init(tmp_path)
+    brief = make_brief()
+    guard = {
+        "side": "SELL",
+        "min_lot": 100,
+        "max_slippage_bps": 5,
+        "reason_code": "P0_DRAWDOWN_GRADUAL_CAP",
+    }
+    for action in (
+        brief["execution_plan"]["actions"][0],
+        brief["first_section"]["actions"][0],
+    ):
+        action["legs"][0]["execution_guard"] = guard
+    ingest(tmp_path, brief)
+    recommendation = ledger.read_events(root, "RECOMMENDATION")[0]
+    leg = recommendation["content"]["action"]["legs"][0]
+    assert "execution_guard" not in leg
+    assert set(leg) == ledger.LEG_ALLOWED_KEYS
+    assert ledger.read_events(root, "CONFIRMED_FILL") == []
+
+
+def test_recommendation_still_rejects_arbitrary_unknown_leg_fields(tmp_path: Path) -> None:
+    brief = make_brief()
+    brief["execution_plan"]["actions"][0]["legs"][0]["unknown_broker_field"] = "x"
+    brief["first_section"]["actions"][0]["legs"][0]["unknown_broker_field"] = "x"
+    with pytest.raises(ledger.LedgerRefusal, match="未批准字段"):
+        ledger._validate_brief(
+            brief,
+            account_id="real-main",
+            now=NOW,
+            calendar_db=make_calendar_db(tmp_path, [AS_OF]),
+        )
+
+
+def test_signal_accepts_ice10_effective_regime_but_keeps_raw_regime_closed(
+    tmp_path: Path,
+) -> None:
+    root = init(tmp_path)
+    brief = make_brief()
+    brief["v3_cockpit"]["router"]["effective_regime"] = "ICE_10"
+    ingest(tmp_path, brief)
+    signal = ledger.read_events(root, "SIGNAL")[0]
+    assert signal["content"]["router"]["effective_regime"] == "ICE_10"
+
+    forged = copy.deepcopy(signal["content"])
+    forged["router"]["effective_regime"] = "NOT_A_REGIME"
+    with pytest.raises(ledger.LedgerRefusal, match="封闭枚举"):
+        ledger._validate_signal_content(forged, tuple(signal["missing_fields"]))
+
     brief = make_brief()
     brief["execution_plan"]["actions"][0]["unknown_broker_field"] = "x"
     brief["first_section"]["actions"][0]["unknown_broker_field"] = "x"

@@ -3,45 +3,63 @@ name: CI
 # 极薄的 credential-free CI：只跑 deterministic 测试、静态检查与只读 candidate 校验。
 # 它不需要任何数据源凭据、不下载真实市场数据、不运行真实 RQAlpha
 # research experiment、不创建 vintage、不产生任何 observation。
+#
+# 治理资产（费率档、超级 ETF 白名单、parity 夹具、政策修订稿）已内聚到本仓，
+# 因此这里不 checkout AShareInvestor；跨仓根守卫指向不存在的路径，
+# 任何残留的跨仓读取都会以 FileNotFoundError 直接失败，而不是静默通过。
 
 on:
   push:
     branches: [main]
   pull_request:
 
+env:
+  ASHARE_INVESTOR_ROOT: /nonexistent-ci-guard
+
 jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: uv sync --extra dev --extra research
+        run: uv sync --frozen --extra dev --extra research
+
+      # 静态检查前置：任何越界路径、反向依赖、测试逃逸或格式漂移都在跑测试前失败。
+      - name: no machine-specific paths
+        run: uv run --frozen python scripts/no_machine_paths_lint.py
+      - name: tacticore dependency direction (no research imports, no cycles)
+        run: uv run --frozen python scripts/py_dsm_lint.py
+      - name: test skip hygiene
+        run: uv run --frozen python scripts/test_hygiene_lint.py
+      - name: ruff check
+        run: uv run --frozen ruff check .
+      - name: ruff format --check
+        run: uv run --frozen ruff format --check .
+      - name: mypy
+        run: uv run --frozen mypy
+
       # 只读跨环境数值可移植性诊断：比较 committed 冻结目标与重推导日程，并把环境指纹与
       # 逐值差异写入 job log。credential-free：不下载数据、不写 repository evidence。
       - name: S4C numerical portability diagnostic
         run: >-
-          uv run python research/experiments/s4c_numerical_portability_diagnostic.py
+          uv run --frozen python research/experiments/s4c_numerical_portability_diagnostic.py
           --output /tmp/s4c_numerical_portability_diagnostic.json
           --environment-label github_actions_ubuntu
           --fail-on-contract-violation
+
       - name: pytest
-        run: uv run pytest -q
-      - name: ruff check
-        run: uv run ruff check .
-      - name: ruff format --check
-        run: uv run ruff format --check .
-      - name: mypy
-        run: uv run mypy
+        run: uv run --frozen pytest -q
+
       # 只读、与未来 observation 兼容的 candidate 校验；不使用 stage-specific
       # --verify-no-observations，以免首个真实前瞻 observation 之后 CI 失效。
       - name: S2 candidate verification
-        run: uv run python research/experiments/run_s2_r1_shadow.py --verify-candidate
+        run: uv run --frozen python research/experiments/run_s2_r1_shadow.py --verify-candidate
       - name: S4C candidate verification
-        run: uv run python research/experiments/verify_s4c_r1_candidate.py --verify-candidate
+        run: uv run --frozen python research/experiments/verify_s4c_r1_candidate.py --verify-candidate
       - name: S4C prospective shadow verification
         run: >-
-          uv run python research/experiments/run_s4c_r1_shadow.py
+          uv run --frozen python research/experiments/run_s4c_r1_shadow.py
           --verify-candidate --verify-activation

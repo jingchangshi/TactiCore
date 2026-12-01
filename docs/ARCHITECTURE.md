@@ -119,6 +119,15 @@ Git            拥有版本化证据历史
 execution simulator 或研究治理平台。候选复用 FinanceMCP 快照与 RQAlpha 原生执行，
 只做候选级、极薄的编排与验证；[RL-052](RESEARCH_LEDGER.md#rl-052-所有者授权仓库外月度编排器与有界迁移研究-goal) 已授权仓库外编排器调用冻结 CLI，其运行事实以当前状态和实际记录为准。
 
+候选无关的证据机制位于 `tacticore/evidence/`：`vintage.py` 拥有冻结 universe、provenance
+与 vintage 文件身份，`seal.py` 拥有交易日历/收盘/下一执行边界与受信时钟，
+`rqalpha_artifact.py` 拥有 native 执行事实与权威 artifact 读写，`observations.py` 拥有
+append-only 表 schema、路径识别与唯一追加点。候选专属 manifest/activation/月末/builder
+校验留在研究侧，按 candidate_id 通过 verifier Protocol 注册；官方候选缺 verifier 时失败关闭。
+V3 前瞻台账的 schema/投影、canonical codec、manifest 与读链/排他锁、ingest 与 status
+位于 `tacticore/ledger/`；`research/experiments/v3_prospective_ledger.py` 只保留旧 CLI
+入口与兼容门面。
+
 ### 3.6 策略交付与生产准入
 
 TactiCore 研究假设、对照、样本外、成本和执行、市场状态适用性及真实前瞻证据，决定研究候选是否冻结、继续观察、淘汰或建议交付。形态识别本身不是盈利证据；状态模型和策略选择规则同样需要验证。历史回测、外部文献、本地样本外和真正前瞻证据须分别标示，不能互相冒充。

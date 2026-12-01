@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from research.experiments import v3_prospective_ledger as ledger
+from tacticore.ledger import codec, store
 
 AS_OF = "20261126"
 NEXT_DAY = "20261127"
@@ -422,7 +423,7 @@ def make_calendar_db(tmp_path: Path, days: list[str], *, closed: list[str] | Non
 @pytest.fixture(autouse=True)
 def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("TACTICORE_V3_LEDGER_CALENDAR_DB", raising=False)
-    monkeypatch.setattr(ledger, "utc_now", lambda: NOW)
+    monkeypatch.setattr(codec, "utc_now", lambda: NOW)
 
 
 # --------------------------------------------------------------------------------------
@@ -485,7 +486,7 @@ def test_brief_generated_1459_imported_1501_is_rejected(
     before = snapshot_bytes(root)
     brief = make_brief(generated_at="2026-11-26T14:59:00+08:00")
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 26, 7, 1, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 26, 7, 1, tzinfo=timezone.utc)
     )  # 上海 15:01，仍在当日窗口内
     with pytest.raises(ledger.LedgerRefusal, match="15:00:00"):
         ingest(tmp_path, brief)
@@ -507,7 +508,7 @@ def test_locked_clock_recheck_uses_the_clock_after_acquiring_the_flock(
     calendar_db = calendar(tmp_path)
     brief_path = write_json(tmp_path / "brief.json", make_brief())
     clock = {"now": datetime(2026, 11, 26, 15, 59, 59, tzinfo=timezone.utc)}  # 上海 23:59:59
-    monkeypatch.setattr(ledger, "utc_now", lambda: clock["now"])
+    monkeypatch.setattr(codec, "utc_now", lambda: clock["now"])
     order: list[str] = []
     errors: list[BaseException] = []
     results: list[dict] = []
@@ -581,9 +582,7 @@ def test_broken_policy_baseline_blocks_every_later_append(
     with pytest.raises(ledger.LedgerCorruption, match="policy_baseline"):
         ledger.verify_ledger(root)
     before = snapshot_bytes(root)
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     db = make_account_db(tmp_path)
     with pytest.raises(ledger.LedgerCorruption, match="policy_baseline"):
         ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -597,9 +596,7 @@ def test_unexecuted_reason_cannot_be_derived_from_matching_fills(
     root = init(tmp_path)
     ingest(tmp_path, make_brief())
     db = make_account_db(tmp_path)
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
     assert ledger.read_events(root, "UNEXECUTED_REASON") == []
     report = ledger.status_report(root)
@@ -616,7 +613,7 @@ def test_brief_imported_after_midnight_is_rejected(
     # 日报在 D 23:59 生成；台账直到 D+1 00:01（上海）才导入 → 拒绝，不补写。
     brief = make_brief(generated_at="2026-11-26T23:59:00+08:00")
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 26, 16, 1, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 26, 16, 1, tzinfo=timezone.utc)
     )  # 上海 2026-11-27 00:01
     with pytest.raises(ledger.LedgerRefusal, match="跨午夜"):
         ingest(tmp_path, brief)
@@ -1212,7 +1209,7 @@ def test_policy_change_on_a_later_day_is_refused(
     ingest(tmp_path, make_brief())
     before = snapshot_bytes(root)
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
     )
     changed = make_brief(as_of=NEXT_DAY, generated_at="2026-11-27T20:00:00+08:00")
     changed["report_id"] = "e" * 64
@@ -1249,7 +1246,7 @@ def test_missing_baseline_with_existing_signals_is_refused(
     ingest(tmp_path, make_brief())
     (root / ledger.POLICY_BASELINE_FILENAME).unlink()
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
     )
     second = make_brief(as_of=NEXT_DAY, generated_at="2026-11-27T20:00:00+08:00")
     second["report_id"] = "e" * 64
@@ -1264,7 +1261,7 @@ def test_data_insufficient_first_day_does_not_block_the_baseline(
     ingest(tmp_path, make_brief(status="DATA_INSUFFICIENT", actions=[], cockpit=None))
     assert ledger.load_policy_baseline(root) is None
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
     )
     second = make_brief(as_of=NEXT_DAY, generated_at="2026-11-27T20:00:00+08:00")
     second["report_id"] = "e" * 64
@@ -1285,7 +1282,7 @@ def test_data_insufficient_day_with_cockpit_does_not_bind_the_baseline(
     assert signal["policy"] is None
     assert "v3_cockpit.policy_release" in signal["missing_fields"]
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
     )
     second = make_brief(as_of=NEXT_DAY, generated_at="2026-11-27T20:00:00+08:00")
     second["report_id"] = "e" * 64
@@ -1316,7 +1313,7 @@ def test_recommendation_explicitly_records_missing_expected_execution_date(
     root = init(tmp_path)
     ingest(tmp_path, make_brief())
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
     )
     second = make_brief(as_of=NEXT_DAY, generated_at="2026-11-27T20:00:00+08:00")
     second["report_id"] = "e" * 64
@@ -1381,9 +1378,7 @@ def test_actionable_brief_without_executable_quantity_is_rejected(tmp_path: Path
 def test_fills_import_only_broker_confirmed_non_reversed_rows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     result = ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -1402,9 +1397,7 @@ def test_fills_import_only_broker_confirmed_non_reversed_rows(
 
 
 def test_fill_import_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -1417,9 +1410,7 @@ def test_fill_import_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 def test_fill_import_never_writes_to_the_source_database(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     before = hashlib.sha256(db.read_bytes()).hexdigest()
@@ -1463,9 +1454,7 @@ def test_fill_reversed_after_import_blocks_further_ingest(
 ) -> None:
     """撤销复核只针对已导入 fill；源行 `reversed_by` 非 NULL（含空串）即触发
     SOURCE_REVERSED_AFTER_IMPORT，停止追加。"""
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -1488,9 +1477,7 @@ def test_only_imported_fills_are_reverse_checked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """从未导入的已撤销行不触发报警，也不阻断整批。"""
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)  # 仅导入 fill-1
@@ -1512,9 +1499,7 @@ def test_empty_string_reversed_by_row_is_not_imported(
 ) -> None:
     """协议 §4：只有 `reversed_by IS NULL` 才导入；空串行按正常筛选排除，
     不导入、不报 CORRUPT、不阻断同批其它行。"""
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     connection = sqlite3.connect(db)
@@ -1533,9 +1518,7 @@ def test_empty_string_reversed_by_row_does_not_block_the_batch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """空串行被排除属正常筛选：同批 NULL 行仍正常导入，不是 CORRUPT。"""
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     connection = sqlite3.connect(db)
@@ -1559,9 +1542,7 @@ def test_fill_source_sha_covers_only_the_native_sql_columns(
     """源行 SHA 只哈希 account_event 原生 19 列，不掺入合成 schema 键。"""
     import hashlib
 
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -1576,9 +1557,7 @@ def test_fill_source_sha_covers_only_the_native_sql_columns(
 def test_fill_missing_after_import_blocks_further_ingest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -1638,9 +1617,7 @@ def test_unexecuted_reason_requires_an_existing_recommendation(
 ) -> None:
     root = init(tmp_path)
     ingest(tmp_path, make_brief())
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     with pytest.raises(ledger.LedgerRefusal, match="唯一存在的 recommendation"):
         ledger.ingest_unexecuted_reason(
             write_json(tmp_path / "reason.json", _reason_input("V3L-" + "0" * 21)), root=root
@@ -1652,9 +1629,7 @@ def test_unexecuted_reason_is_appended_once_and_cannot_be_rewritten(
 ) -> None:
     root = init(tmp_path)
     ingest(tmp_path, make_brief())
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     recommendation_id = ledger.read_events(root, "RECOMMENDATION")[0]["event_id"]
     input_path = write_json(tmp_path / "reason.json", _reason_input(recommendation_id))
     first = ledger.ingest_unexecuted_reason(input_path, root=root)
@@ -1674,9 +1649,7 @@ def test_closed_reason_enum_is_enforced(
 ) -> None:
     root = init(tmp_path)
     ingest(tmp_path, make_brief())
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     recommendation_id = ledger.read_events(root, "RECOMMENDATION")[0]["event_id"]
     path = write_json(
         tmp_path / "reason.json", _reason_input(recommendation_id, reason_code=reason_code)
@@ -1714,9 +1687,7 @@ def test_append_batch_ordinals_are_one_based_and_contiguous(tmp_path: Path) -> N
 def test_fill_a_then_a_plus_b_only_appends_b_and_keeps_a_byte_identical(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     root = init(tmp_path)
     db = make_account_db(tmp_path)
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
@@ -1757,9 +1728,7 @@ def test_fill_a_then_a_plus_b_only_appends_b_and_keeps_a_byte_identical(
     finally:
         connection.close()
     # 不同时钟、不同批次成员：A 的内容身份不得改变，只有 B 追加。
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 5, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 5, 0, tzinfo=timezone.utc))
     result = ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
     assert result["appended"]["CONFIRMED_FILL"] == 1
     assert result["skipped_idempotent"]["CONFIRMED_FILL"] == 1
@@ -1785,12 +1754,12 @@ def test_partial_batch_after_io_failure_blocks_replay(
 ) -> None:
     root = init(tmp_path)
     before = snapshot_bytes(root)
-    real_append = ledger._append_line
+    real_append = store._append_line
 
     def failing_append(path: Path, payload: dict) -> None:
         raise OSError("synthetic disk failure")
 
-    monkeypatch.setattr(ledger, "_append_line", failing_append)
+    monkeypatch.setattr(store, "_append_line", failing_append)
     with pytest.raises(ledger.LedgerRefusal, match="1/3"):
         ingest(tmp_path, make_brief())
     assert snapshot_bytes(root) == before  # 第 1 行即失败：无新字节
@@ -1804,13 +1773,13 @@ def test_partial_batch_after_io_failure_blocks_replay(
             raise OSError("synthetic mid-batch failure")
         real_append(path, payload)
 
-    monkeypatch.setattr(ledger, "_append_line", fail_on_second)
+    monkeypatch.setattr(store, "_append_line", fail_on_second)
     with pytest.raises(ledger.LedgerRefusal, match="2/3"):
         ingest(tmp_path, make_brief())
     partial = snapshot_bytes(root)
     assert partial["signals.jsonl"] != before["signals.jsonl"]  # 已有不完整新尾
     assert partial["recommendations.jsonl"] == before["recommendations.jsonl"]
-    monkeypatch.setattr(ledger, "_append_line", real_append)
+    monkeypatch.setattr(store, "_append_line", real_append)
     with pytest.raises(ledger.LedgerCorruption, match="不完整"):
         ledger.verify_ledger(root)
     with pytest.raises(ledger.LedgerCorruption, match="不完整"):
@@ -1846,7 +1815,7 @@ def test_cross_day_append_keeps_existing_prefix_byte_identical(
     ingest(tmp_path, make_brief(actions=[action_a]))
     before_b = snapshot_bytes(root)
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)
     )
     second = make_brief(
         as_of=NEXT_DAY,
@@ -2052,7 +2021,7 @@ def test_status_reports_unresolved_recommendations_without_inventing_reasons(
     root = init(tmp_path)
     actions = [_action(code=f"P3-TEST-{index}", rank=index) for index in (1, 2, 3)]
     ingest(tmp_path, make_brief(actions=actions))
-    monkeypatch.setattr(ledger, "utc_now", lambda: datetime(2026, 12, 1, 2, 0, tzinfo=timezone.utc))
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 12, 1, 2, 0, tzinfo=timezone.utc))
     report = ledger.status_report(root)
     assert report["counts"]["UNEXECUTED_REASON"] == 0
     assert len(report["unresolved_recommendation_event_ids"]) == 3
@@ -2067,9 +2036,7 @@ def test_status_never_auto_attributes_a_coincident_fill(
     root = init(tmp_path)
     ingest(tmp_path, make_brief())
     db = make_account_db(tmp_path)
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
     report = ledger.status_report(root)
     review = report["recommendation_review"][0]
@@ -2086,9 +2053,7 @@ def test_illustrative_recommendations_do_not_absorb_confirmed_fills(
     root = init(tmp_path)
     ingest(tmp_path, make_brief(status="ILLUSTRATIVE"))
     db = make_account_db(tmp_path)
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
     report = ledger.status_report(root)
     review = report["recommendation_review"][0]
@@ -2105,9 +2070,7 @@ def test_status_reports_partial_leg_coincidence_without_attribution(
     action["legs"].append(_leg(side="SELL", ts_code="159558.SZ", quantity=100, executable=True))
     ingest(tmp_path, make_brief(actions=[action]))
     db = make_account_db(tmp_path)
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     ledger.ingest_confirmed_fills(portfolio_db=db, root=root)
     report = ledger.status_report(root)
     review = report["recommendation_review"][0]
@@ -2136,7 +2099,7 @@ def test_status_derives_missed_days_from_the_read_only_calendar(
             "20261205",
         ],
     )
-    monkeypatch.setattr(ledger, "utc_now", lambda: datetime(2026, 12, 8, 2, 0, tzinfo=timezone.utc))
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 12, 8, 2, 0, tzinfo=timezone.utc))
     report = ledger.status_report(root, calendar_db=calendar_db)
     assert report["days"]["missed"] == [
         "20261127",
@@ -2160,12 +2123,12 @@ def test_status_does_not_mark_today_as_missed_before_the_day_ends(
     ingest(tmp_path, make_brief())
     calendar_db = make_calendar_db(tmp_path, [AS_OF, NEXT_DAY])
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc)
     )  # 上海 2026-11-28 02:00；11-27 已过去但日报可能尚未生成
     report = ledger.status_report(root, calendar_db=calendar_db)
     assert "20261127" in report["days"]["missed"]
     monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
+        codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
     )  # 上海 2026-11-27 10:00，当天未截止
     report_same_day = ledger.status_report(root, calendar_db=calendar_db)
     assert "20261127" not in (report_same_day["days"]["missed"] or [])
@@ -2195,14 +2158,14 @@ def test_status_flags_actionable_signal_without_recommendation(tmp_path: Path) -
         missing_fields=tuple(source_signal["missing_fields"]),
     )
     monkeypatch_day = datetime(2026, 11, 30, 13, 0, tzinfo=timezone.utc)
-    original_now = ledger.utc_now
-    ledger.utc_now = lambda: monkeypatch_day
+    original_now = codec.utc_now
+    codec.utc_now = lambda: monkeypatch_day
     try:
         ledger._append_drafts(
             root, [draft], batch_kind="synthetic_signal_only", batch_source_sha="0" * 64
         )
     finally:
-        ledger.utc_now = original_now
+        codec.utc_now = original_now
     flagged = ledger.status_report(root)
     assert any(
         warning.startswith("ACTIONABLE_SIGNAL_WITHOUT_RECOMMENDATION:20261130")
@@ -2234,9 +2197,7 @@ def test_cli_end_to_end_ingest_verify_and_status(
     )
     ingest_output = json.loads(capsys.readouterr().out)
     assert ingest_output["status"] == "INGESTED"
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     assert (
         ledger.main(
             [
@@ -2386,9 +2347,7 @@ def test_broken_baseline_blocks_confirmed_fill_append(
     with pytest.raises(ledger.LedgerCorruption, match="policy_baseline"):
         ledger.verify_ledger(root)
     before = snapshot_bytes(root)
-    monkeypatch.setattr(
-        ledger, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(codec, "utc_now", lambda: datetime(2026, 11, 27, 2, 0, tzinfo=timezone.utc))
     with pytest.raises(ledger.LedgerCorruption, match="policy_baseline"):
         ledger.ingest_confirmed_fills(portfolio_db=make_account_db(tmp_path), root=root)
     assert snapshot_bytes(root) == before
